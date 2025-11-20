@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - NextGen ID</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Using the same styles as the dashboard for consistency */
+        :root {
+            --color-bg: #f4f7fa; /* Professional Light Gray */
+            --color-sidebar-bg: #0d2a58; /* Keep strong brand blue */
+            --color-content-card-bg: #ffffff;
+            --color-text-primary: #374151; /* Softer dark gray for text */
+            --color-text-secondary: #6b7280;
+            --color-metric-card-bg: #f9fafb;
+            --color-table-border: #e5e7eb;
+            --color-input-bg: #ffffff;
+            --color-input-border: #ddd;
+            --color-green-success: #10b981;
+            --color-red-danger: #ef4444;
+        }
+        body.dark-mode {
+            --color-bg: #111827;
+            --color-sidebar-bg: #1f2937;
+            --color-content-card-bg: #374151;
+            --color-text-primary: #f9fafb;
+            --color-text-secondary: #9ca3af;
+            --color-metric-card-bg: #4b5563;
+            --color-table-border: #4b5563;
+            --color-input-bg: #4b5563;
+            --color-input-border: #6b7280;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0; padding: 0;
+            background-color: var(--color-bg); 
+            display: flex; 
+            min-height: 100vh;
+            transition: background-color 0.3s ease;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: var(--color-sidebar-bg);
+            color: white;
+            padding: 20px;
+            flex-shrink: 0; 
+        }
+        .logo-section { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .app-logo { width: 60px; height: 60px; background-color: var(--color-content-card-bg); border-radius: 12px; display: inline-block; margin-bottom: 10px; background-size: cover; }
+        .app-name { font-size: 1.1rem; font-weight: 700; margin: 0; }
+        .user-email { font-size: 0.8rem; color: rgba(255, 255, 255, 0.7); }
+        .nav-link a { display: block; color: white; text-decoration: none; padding: 12px 10px; margin-bottom: 5px; border-radius: 6px; font-weight: 500; transition: background-color 0.3s; }
+        .nav-link a.active, .nav-link a:hover { background-color: rgba(255, 255, 255, 0.15); font-weight: 600; }
+        /* NEW: Style for standout home link */
+        .nav-link a.home-link {
+            background-color: rgba(59, 130, 246, 0.2); /* Light blue background */
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            font-weight: 600;
+        }
+        .nav-link a.home-link:hover {
+            background-color: rgba(59, 130, 246, 0.3); /* A bit brighter on hover */
+        }
+        /* NEW: Styles for theme switcher in sidebar */
+        .theme-switcher {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 10px;
+            margin-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .theme-switcher span { font-weight: 500; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .4s; border-radius: 26px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px;
+            left: 4px; bottom: 4px; background-color: white;
+            transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--color-green-success); }
+        input:checked + .slider:before { transform: translateX(24px); }
+        .main-content { flex-grow: 1; background-color: var(--color-bg); padding: 40px; overflow-y: auto; }
+        .content-card { background-color: var(--color-content-card-bg); border-radius: 12px; padding: 30px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); }
+        .page-title { font-size: 2rem; font-weight: 700; color: var(--color-text-primary); margin-top: 0; margin-bottom: 25px; }
+
+        /* Settings Page Specific Styles */
+        .settings-section {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--color-table-border);
+        }
+        .settings-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        .settings-section h2 {
+            font-size: 1.5rem;
+            color: var(--color-text-primary);
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            margin-bottom: 8px;
+        }
+        .form-group input[type="text"], .form-group input[type="password"] {
+            width: 100%;
+            max-width: 500px;
+            padding: 12px;
+            border: 1px solid var(--color-input-border);
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            background-color: var(--color-input-bg);
+            color: var(--color-text-primary);
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .btn-primary {
+            background-color: #0d2a58;
+            color: white;
+            box-shadow: 0 2px 10px rgba(13, 42, 88, 0.3);
+        }
+        body.dark-mode .btn-primary {
+            background-color: #4b5563;
+        }
+        .btn-danger {
+            background-color: var(--color-red-danger);
+            color: white;
+        }
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        .confirm-modal-icon {
+            font-size: 3rem;
+            line-height: 1;
+            margin-bottom: 15px;
+        }
+        .logo-preview {
+            width: 80px;
+            height: 80px;
+            border: 2px dashed var(--color-input-border);
+            border-radius: 12px;
+            margin-top: 10px;
+            background-size: cover;
+            background-position: center;
+        }
+        .modal-overlay.show .modal-content {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .toast-message {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--color-green-success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: bottom 0.5s ease-in-out;
+            z-index: 2000;
+        }
+        .toast-message.show {
+            bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-section">
+            <a href="Landing Page.html" style="text-decoration: none; color: inherit;" class="confirm-navigation">
+                <div class="app-logo" id="sidebarLogo"></div>
+                <p class="app-name" id="sidebarAppName">LUAWMS SMART STUDENT CARD</p>
+            </a>
+            <p class="user-email">admin.lua@email.com</p>
+        </div>
+        
+        <nav>
+            <div class="nav-link"><a href="Landing Page.html" class="home-link confirm-navigation">🏠 Home Page</a></div>
+            <div class="nav-link"><a href="Main admin dashboard.html">Dashboard</a></div> 
+            <div class="nav-link"><a href="#" class="active">Settings</a></div>
+            <div class="nav-link"><a href="Manage Admins.html">Manage Admins</a></div>
+            <div class="nav-link"><a href="History.html">History</a></div>
+            <div class="theme-switcher">
+                <span>Dark Mode</span>
+                <label class="switch">
+                    <input type="checkbox" id="darkModeToggle">
+                    <span class="slider"></span>
+                </label>
+            </div> <!-- Corrected container -->
+            <div class="nav-link"><a href="Main login page.html" id="logoutLink">Logout</a></div>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="content-card">
+            <h1 class="page-title">Settings</h1>
+
+            <!-- General Settings -->
+            <div class="settings-section">
+                <h2>General Settings</h2>
+                <form id="generalSettingsForm">
+                    <div class="form-group">
+                        <label for="appNameInput">Application Name</label>
+                        <input type="text" id="appNameInput" placeholder="e.g., LUAWMS SMART STUDENT CARD">
+                    </div>
+                    <div class="form-group">
+                        <label for="appLogoInput">Application Logo</label>
+                        <input type="file" id="appLogoInput" accept="image/*" style="display: none;">
+                        <button type="button" class="btn btn-primary" onclick="document.getElementById('appLogoInput').click();">Upload New Logo</button>
+                        <div class="logo-preview" id="logoPreview"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save General Settings</button>
+                </form>
+            </div>
+
+            <!-- Security Settings -->
+            <div class="settings-section">
+                <h2>Security</h2>
+                <form id="securitySettingsForm">
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password</label>
+                        <input type="password" id="currentPassword">
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <input type="password" id="newPassword">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Change Password</button>
+                </form>
+            </div>
+
+            <!-- Data Management -->
+            <div class="settings-section">
+                <h2>Data Management</h2>
+                <p style="color: var(--color-text-secondary); font-size: 0.9rem;">Backup all student data to a JSON file or restore from a previous backup.</p>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <button id="backupDataBtn" class="btn btn-primary">Backup All Data</button>
+                    <button type="button" class="btn btn-primary" onclick="document.getElementById('restoreDataInput').click();">Restore from Backup</button>
+                    <input type="file" id="restoreDataInput" accept=".json" style="display: none;">
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- NEW: Custom Confirmation Modal -->
+    <div id="confirmNavModal" class="modal-overlay">
+        <div class="modal-content" style="text-align: center;">
+            <span class="confirm-modal-icon">⚠️</span>
+            <h2 style="margin-top: 0; font-size: 1.5rem;">Leave Page?</h2>
+            <p style="color: var(--color-text-secondary); margin-bottom: 25px; font-size: 1rem;">
+                Are you sure you want to leave this page and return to the landing page?
+            </p>
+            <div style="display: flex; justify-content: center; gap: 15px;">
+                <button id="confirmNavCancel" class="btn btn-secondary">Stay on Page</button>
+                <button id="confirmNavProceed" class="btn btn-danger">Yes, Leave</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast-message"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const appNameInput = document.getElementById('appNameInput');
+            const appLogoInput = document.getElementById('appLogoInput');
+            const logoPreview = document.getElementById('logoPreview');
+            const generalSettingsForm = document.getElementById('generalSettingsForm');
+            const securitySettingsForm = document.getElementById('securitySettingsForm');
+            const backupDataBtn = document.getElementById('backupDataBtn');
+            const restoreDataInput = document.getElementById('restoreDataInput');
+            const darkModeToggle = document.getElementById('darkModeToggle');
+
+            // --- Logging Utility ---
+            function logActivity(action, target, details) {
+                const logKey = 'adminHistoryLogs';
+                let logs = JSON.parse(localStorage.getItem(logKey)) || [];
+                const newLog = {
+                    timestamp: new Date().toISOString(),
+                    admin: 'admin.lua@email.com', // Hardcoded admin for this demo
+                    action: action.toUpperCase(),
+                    target: target,
+                    details: details
+                };
+                logs.unshift(newLog); // Add new log to the beginning
+                localStorage.setItem(logKey, JSON.stringify(logs));
+            }
+
+            // --- Logout Confirmation ---
+            const logoutLink = document.getElementById('logoutLink');
+
+            // --- Load existing settings ---
+            function loadSettings() {
+                const appName = localStorage.getItem('appName') || 'LUAWMS SMART STUDENT CARD';
+                const appLogo = localStorage.getItem('appLogo');
+                
+                appNameInput.value = appName;
+                document.getElementById('sidebarAppName').textContent = appName;
+
+                if (appLogo) {
+                    logoPreview.style.backgroundImage = `url('${appLogo}')`;
+                    document.getElementById('sidebarLogo').style.backgroundImage = `url('${appLogo}')`;
+                }
+            }
+            loadSettings();
+
+            // --- Dark Mode Initializer ---
+            const body = document.body;
+
+            // Apply saved theme on load
+            if (localStorage.getItem('theme') === 'dark') {
+                body.classList.add('dark-mode');
+                darkModeToggle.checked = true;
+            }
+
+            darkModeToggle.addEventListener('change', () => {
+                body.classList.toggle('dark-mode');
+                localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+            });
+
+            // --- Handle General Settings Save ---
+            appLogoInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        logoPreview.style.backgroundImage = `url('${e.target.result}')`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            generalSettingsForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const oldAppName = localStorage.getItem('appName') || 'LUAWMS SMART STUDENT CARD';
+                const newAppName = appNameInput.value;
+
+                // Save App Name
+                localStorage.setItem('appName', newAppName);
+                if (oldAppName !== newAppName) logActivity('UPDATE', 'Settings', `Application name changed from '${oldAppName}' to '${newAppName}'`);
+
+
+                // Save App Logo if a new one was selected
+                const file = appLogoInput.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        localStorage.setItem('appLogo', e.target.result);
+                        logActivity('UPDATE', 'Settings', 'Application logo was changed.');
+                        showToast('Settings saved successfully!');
+                        loadSettings(); // Reload settings to update sidebar
+                    };
+                    reader.readAsDataURL(file); 
+                } else {
+                    showToast('Settings saved successfully!');
+                    loadSettings();
+                }
+            });
+
+            // --- Handle Security Settings ---
+            securitySettingsForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                // This is a mock implementation as there is no backend
+                showToast('Password functionality requires a server. This is a demo.');
+            });
+
+            // --- Handle Data Backup ---
+            backupDataBtn.addEventListener('click', function() {
+                const allData = localStorage.getItem('allStudents');
+                if (!allData) {
+                    showToast('No student data to backup.', true);
+                    return;
+                }
+                const blob = new Blob([allData], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `nextgen-id-backup-${new Date().toISOString().split('T')[0]}.json`;
+                logActivity('BACKUP', 'Data', 'Created a backup of all student data.');
+                document.body.appendChild(a);
+                a.click();
+                logActivity('BACKUP', 'Data', 'Created a backup of all student data.');
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Data backup created successfully!');
+            });
+
+            // --- Handle Data Restore ---
+            restoreDataInput.addEventListener('change', function(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                if (confirm('Are you sure you want to restore data? This will overwrite all current student data.')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            JSON.parse(e.target.result); // Validate JSON
+                            localStorage.setItem('allStudents', e.target.result);
+                            logActivity('RESTORE', 'Data', `Restored student data from file: ${file.name}`);
+                            showToast('Data restored successfully! Dashboard will now reload.');
+                            setTimeout(() => window.location.href = 'Main admin dashboard.html', 2000);
+                        } catch (err) {
+                            showToast('Invalid backup file. Please select a valid JSON file.', true);
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+                // Reset input so the same file can be selected again
+                event.target.value = '';
+            });
+
+            // --- Toast Message Utility ---
+            function showToast(message, isError = false) {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.style.backgroundColor = isError ? 'var(--color-red-danger)' : 'var(--color-green-success)';
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+
+            // --- Logout Confirmation ---
+            if (logoutLink) {
+                logoutLink.addEventListener('click', function(event) {
+                    event.preventDefault(); // Prevent the link from navigating immediately
+                    logActivity('LOGOUT', 'System', 'Admin logged out.');
+                    if (confirm('Are you sure you want to log out?')) {
+                        window.location.href = this.href; // Proceed to logout
+                    }
+                });
+            }
+
+            // --- NEW: Custom Confirmation Modal for Navigation ---
+            const confirmNavModal = document.getElementById('confirmNavModal');
+            const confirmNavProceed = document.getElementById('confirmNavProceed');
+            const confirmNavCancel = document.getElementById('confirmNavCancel');
+            const homeLinks = document.querySelectorAll('.confirm-navigation');
+            let navigationUrl = ''; // Variable to store the URL to navigate to
+
+            homeLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    event.preventDefault(); // Prevent immediate navigation
+                    navigationUrl = this.href;
+                    confirmNavModal.classList.add('show'); // Show the modal
+                });
+            });
+
+            confirmNavCancel.addEventListener('click', () => {
+                confirmNavModal.classList.remove('show'); // Hide modal on cancel
+            });
+
+            confirmNavProceed.addEventListener('click', () => {
+                if (navigationUrl) {
+                    window.location.href = navigationUrl; // Proceed to the stored URL
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Login</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ================== Global Styles ================== */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* New Theme Background */
+            background-color: #0A0C10; 
+            background-image: radial-gradient(circle at top right, rgba(59, 130, 246, 0.2), transparent 40%), radial-gradient(circle at bottom left, rgba(168, 85, 247, 0.2), transparent 50%);
+            overflow: hidden; 
+            position: relative;
+        }
+
+        /* ================== Dynamic Background (Aakritiyan) ================== */
+        .background-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            filter: blur(5px); 
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.2;
+        }
+
+        /* Shapes ki positioning aur styling */
+        .shape:nth-child(1) { top: 10%; left: 10%; width: 300px; height: 300px; background: #3b82f6; }
+        .shape:nth-child(2) { bottom: 5%; right: 15%; width: 400px; height: 400px; background: #a855f7; }
+
+
+        /* ================== Login Card (Glassmorphism) ================== */
+        .login-card-container {
+            position: relative;
+            z-index: 10;
+        }
+
+        .login-card {
+            width: 350px;
+            padding: 40px;
+            text-align: center;
+            border-radius: 1.5rem;
+            /* New Glassmorphism Style */
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            color: #e2e8f0;
+        }
+
+        .logo-placeholder {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #3b82f6;
+            margin-bottom: 20px;
+        }
+
+        .login-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        /* ================== Form Styles ================== */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #4b5563;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            background-color: #1e293b;
+            color: #e2e8f0;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Forgot Password Link */
+        .forgot-password {
+            text-align: right;
+            margin-bottom: 25px;
+        }
+
+        .forgot-password a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .forgot-password a:hover {
+            color: #e2e8f0;
+        }
+
+        /* Sign In Button */
+        .sign-in-button {
+            width: 100%;
+            padding: 12px;
+            background-image: linear-gradient(to right, #3b82f6, #a855f7);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sign-in-button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape"></div>
+    </div>
+
+    <div class="login-card-container">
+        <div class="login-card">
+            <div class="logo-placeholder">Your logo</div>
+            <h2>Sub Admin Login</h2>
+
+            <form onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="text" id="email" name="email" placeholder="mini@gmail.com" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Password" required>
+                </div>
+
+                <div class="forgot-password">
+                    <a href="#" onclick="alert('Feature coming soon'); return false;">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="sign-in-button">Sign In</button>
+                
+                <p id="loginError" style="color: #ef4444; margin-top: 15px; font-weight: 500; height: 20px;"></p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email').value.toLowerCase();
+            const password = document.getElementById('password').value;
+            const loginError = document.getElementById('loginError');
+
+            loginError.textContent = ''; // Clear old error message
+
+            // Get the list of mini admins from localStorage
+            const miniAdmins = JSON.parse(localStorage.getItem('miniAdmins')) || [];
+
+            // Find the admin trying to log in
+            const foundAdmin = miniAdmins.find(admin => admin.email.toLowerCase() === email);
+
+            if (foundAdmin && foundAdmin.password === password) {
+                // If credentials are correct, save user info and redirect
+                sessionStorage.setItem('loggedInMiniAdmin', JSON.stringify(foundAdmin));
+                
+                // Update last login time (optional, but good practice)
+                foundAdmin.lastLogin = new Date().toLocaleString();
+                localStorage.setItem('miniAdmins', JSON.stringify(miniAdmins));
+
+                window.location.href = 'Mini admin dashboard.html';
+            } else {
+                // If credentials are wrong, show an error
+                loginError.textContent = 'Invalid username or password.';
+            }
+        }
+
+        // Form submission ko handle karne ke liye event listener
+        document.querySelector('form').addEventListener('submit', handleLogin);
+    </script>
+</body>
+</html>

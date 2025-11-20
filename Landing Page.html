@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXTGEN ID: Smart Campus Solution</title>
+    
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load Inter Font --><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Load AOS for scroll animations --><link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        /* --- Custom Styles for Hadean Aesthetic and 3D Setup --- */
+        /* Light Mode Variables (Default) */
+        :root {
+            --color-bg: #f4f7fa; /* Professional Light Gray */
+            --color-text: #374151; /* Softer dark gray for text */
+            --color-accent: #2563eb; /* blue-600 */
+            --color-secondary-accent: #9333ea; /* purple-600 */
+            --color-card-bg: #ffffff; /* Solid white for cards */
+            --color-card-border: #e5e7eb; /* Subtle border */
+            --color-header-bg: rgba(255, 255, 255, 0.85); /* Semi-transparent white */
+            --color-dashboard-bg: #ffffff; /* Solid white dashboard */
+            --color-dashboard-border: #e5e7eb; /* Subtle border */
+            --color-kpi-bg: #f9fafb; /* Off-white for KPI cards */
+            --color-kpi-text: #475569; /* slate-600 */
+        }
+
+        /* Dark Mode Variables */
+        body.dark-mode {
+            --color-bg: #0A0C10; /* Darker near black */
+            --color-text: #e0e7ff; 
+            --color-accent: #3b82f6; /* Electric Blue */
+            --color-secondary-accent: #a855f7; /* Deep Violet */
+            --color-card-bg: rgba(30, 41, 59, 0.6);
+            --color-card-border: rgba(59, 130, 246, 0.3);
+            --color-header-bg: rgba(10, 12, 16, 0.9);
+            --color-dashboard-bg: rgba(23, 37, 84, 0.4); /* bg-gray-800/40 is not a real tailwind class, using a blueish gray */
+            --color-dashboard-border: #334155; /* slate-700 */
+            --color-kpi-bg: rgba(15, 23, 42, 0.7); /* slate-900/70 */
+            --color-kpi-text: #94a3b8; /* slate-400 */
+        }
+
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg); 
+            color: var(--color-text);
+            /* Enable 3D perspective for the whole page */
+            perspective: 2000px; 
+            transform-style: preserve-3d;
+            overflow-x: hidden; 
+        }
+
+        /* Portrait Card Dimensions */
+        :root {
+            --card-width: 400px;
+            --card-height: 250px;
+        }
+        /* Fixed Floating Card Container */
+        #floating-card-container {
+            position: fixed;
+            top: 25vh;
+            right: 2rem; /* Move it much further to the right */
+            z-index: 50; 
+            width: var(--card-width);
+            height: var(--card-height);
+            transform-origin: center center;
+            transition: transform 0.15s ease-out; /* Smoother response */
+            transform: scale(0.9) rotateX(10deg) rotateY(-15deg); /* Make it slightly smaller */
+            /* Enable 3D transforms inside the container */
+            transform-style: preserve-3d;
+            cursor: pointer;
+            transform: scale(0.9) rotateX(10deg) rotateY(-15deg); /* Make it slightly smaller */
+        }
+        
+        /* The Card - Front and Back */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden; /* Hide the back of the element when facing away */
+            border-radius: 1.5rem; /* rounded-3xl */
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7);
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Springy flip */
+        }
+
+        /* --- UPDATED: Card Front Styles --- */
+        #card-front {
+            transform: rotateY(0deg);
+            background: radial-gradient(circle at 50% 50%, #7c3aed 0%, #4f46e5 25%, #4b0082 70%, #1e0033 100%);
+        }
+
+        /* --- UPDATED: Card Back Styles --- */
+        #card-back {
+            transform: rotateY(180deg);
+            background: #2f2d57;
+            display: grid;
+            grid-template-areas: "photo info" "instructions instructions" "emergency emergency" "footer footer";
+            grid-template-columns: 120px 1fr;
+            grid-template-rows: auto 1fr auto auto;
+            gap: 10px 15px;
+        }
+
+        /* State for Flipped Card */
+        #floating-card-container.flipped #card-front {
+            transform: rotateY(180deg);
+        }
+
+        #floating-card-container.flipped #card-back {
+            transform: rotateY(360deg);
+        }
+
+        /* --- NEW: Card Glow Animation --- */
+        @keyframes card-glow {
+            0%, 100% {
+                box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7);
+            }
+            50% { /* Glow is at its peak mid-animation */
+                box-shadow: 0 0 40px 10px rgba(59, 130, 246, 0.5), 0 40px 100px rgba(0, 0, 0, 0.7);
+            }
+        }
+        /* Apply the glow animation when the card is flipping */
+        #floating-card-container.flipping .card-face {
+            animation: card-glow 0.8s ease-in-out;
+        }
+
+        /* Fixed Parallax Background Shapes (Glowing Orbs) */
+        #parallax-shape-1, #parallax-shape-2, #parallax-shape-3 {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(180px); /* Increased blur for more atmosphere */
+            z-index: -1; /* Move behind all content */
+            pointer-events: none;
+            transition: transform 0.1s linear; 
+            opacity: 0.25;
+        }
+        #parallax-shape-1 {
+            background: var(--color-accent);
+            width: 550px; height: 550px;
+            top: 50px; left: -200px;
+        }
+        #parallax-shape-2 {
+            background: var(--color-secondary-accent);
+            width: 700px; height: 700px;
+            bottom: -100px; right: -300px;
+        }
+        #parallax-shape-3 {
+            background: rgba(255, 255, 255, 0.1);
+            width: 250px; height: 250px;
+            top: 70vh; left: 40vw;
+        }
+
+        /* Ensure content stays on top */
+        section { position: relative; z-index: 10; background: transparent; }
+        .header.scrolled { 
+            background-color: var(--color-header-bg); 
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6); 
+        }
+
+        /* Hide floating card on smaller screens */
+        @media (max-width: 1280px) {
+            #floating-card-container { display: none; }
+            .section-content { max-width: 100%; } /* Allow content to use full width when card is hidden */
+        }
+
+        /* Dashboard specific 3D hover/tilt effect */
+        #dashboard-mockup {
+            transition: transform 0.15s ease-out; /* Enable smooth mouse tilt */
+        }
+
+        /* --- NEW: Flip Card Styles for Features Section --- */
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            height: 250px; /* Set a fixed height for the cards */
+            perspective: 1000px; /* 3D space */
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.7s;
+            transform-style: preserve-3d;
+        }
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; /* Safari */
+            backface-visibility: hidden;
+            border-radius: 1rem; /* rounded-xl */
+            background: rgba(30, 41, 59, 0.7); /* Glassmorphism background */
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+        
+        /* --- NEW: Theme Switcher Styles --- */
+        .theme-switcher-container { display: flex; align-items: center; gap: 8px; }
+        .theme-switcher-container .icon { color: var(--color-text); opacity: 0.7; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #4b5563; transition: .4s; border-radius: 26px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px;
+            left: 4px; bottom: 4px; background-color: white;
+            transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--color-accent); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* --- NEW: Dashboard Color Variables --- */
+        #dashboard-mockup { background-color: var(--color-dashboard-bg); border-color: var(--color-dashboard-border); }
+        #dashboard-mockup .kpi-item { background-color: var(--color-kpi-bg); }
+        #dashboard-mockup .kpi-item p:first-child { color: var(--color-kpi-text); }
+        #dashboard-mockup h3, #dashboard-mockup h4 { color: var(--color-text); }
+
+        /* --- NEW: Visibility Fixes for Light Mode --- */
+        #logo-link { color: var(--color-text); }
+        #hero-title { color: var(--color-text); }
+        body:not(.dark-mode) .flip-card-front, body:not(.dark-mode) .flip-card-back { background: var(--color-card-bg); border-color: var(--color-card-border); }
+        body:not(.dark-mode) .flip-card h3 { color: var(--color-text); }
+
+        /* --- NEW: Visibility Fixes for Light Mode (Part 2) --- */
+        #main-nav a, #hero-subtitle { color: var(--color-text); opacity: 0.7; }
+        #main-nav a:hover { opacity: 1; }
+
+        /* --- NEW: Visibility Fixes for Light Mode (Final) --- */
+        .flip-card-back p { color: var(--color-text); }
+        body:not(.dark-mode) .flip-card-back p { opacity: 0.8; }
+
+        /* --- NEW: Visibility Fix for Architecture Subtitle --- */
+        .section-subtitle { color: var(--color-text); }
+        body:not(.dark-mode) .section-subtitle { opacity: 0.8; }
+
+        /* --- NEW: Visibility Fix for Section Titles --- */
+        .section-title { color: var(--color-text); }
+        body:not(.dark-mode) .section-title { opacity: 1; }
+
+        /* --- NEW: Professional Footer Styles --- */
+        .site-footer { border-top: 1px solid var(--color-card-border); }
+        .site-footer a { color: var(--color-text); opacity: 0.7; transition: color 0.2s; }
+        .site-footer a:hover { color: var(--color-accent); opacity: 1; }
+
+        /* --- NEW: Visibility Fix for Team Member Names --- */
+        .team-member h3 { color: var(--color-text); }
+        .team-member h3 { white-space: nowrap; } /* Prevent name from wrapping */
+        body:not(.dark-mode) .team-member h3 { opacity: 1; }
+
+        /* --- NEW: Professional Section Separator Color --- */
+        .section-separator { background-color: rgba(37, 99, 235, 0.05); } /* Very light blue */
+        .section-separator { background-color: #102a53; } /* Dark Royal Blue */
+        body.dark-mode .section-separator { background-color: rgba(17, 24, 39, 0.5); } /* Original dark mode color */
+
+        /* --- NEW: Ensure text inside dark blue sections is white --- */
+        .section-separator .section-title,
+        .section-separator .flip-card h3,
+        .section-separator .service-card h3,
+        .section-separator .service-card ul {
+            color: white;
+        }
+
+        /* --- NEW: Visibility Fix for Decentralized Trust Box --- */
+        .decentralized-trust-box { background-color: rgba(37, 99, 235, 0.1); } /* Light blue background */
+        body.dark-mode .decentralized-trust-box { background-color: rgba(59, 130, 246, 0.2); } /* Original dark mode color */
+        .decentralized-trust-box p { color: var(--color-text); }
+        body:not(.dark-mode) .decentralized-trust-box p { opacity: 0.8; }
+
+        /* --- NEW: Professional Contact Section Styles --- */
+        .contact-section { background: #0d2a58; } /* Dark Royal Blue */
+        body.dark-mode .contact-section { background: linear-gradient(to right, rgb(17 24 39), rgb(31 41 55)); } /* Original dark gradient */
+        
+        /* --- NEW: Ensure text inside Contact section is white --- */
+        .contact-section .section-title,
+        .contact-section .section-subtitle,
+        .contact-section .contact-form label {
+            color: white;
+        }
+
+        /* --- NEW: Professional Dashboard Background --- */
+        body:not(.dark-mode) #dashboard-mockup {
+            background-color: #eef2ff; /* Professional Light Blue Theme */
+            background-image: none; /* Remove shiny effect for a clean look */
+            border: 1px solid #dde6f8; /* Softer border */
+        }
+        /* --- NEW: Updated Dashboard Inner Components --- */
+        body:not(.dark-mode) #dashboard-mockup .kpi-item {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid #e5e7eb;
+        }
+        body:not(.dark-mode) #dashboard-mockup .bar-chart, body:not(.dark-mode) #dashboard-mockup .log-panel {
+            border: 1px solid #e5e7eb;
+        }
+
+        /* --- NEW: Sign In Dropdown Animation --- */
+        #signInDropdown {
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+            transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+        }
+        #signInDropdown.dropdown-visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* --- NEW: Back to Top Button --- */
+        #backToTopBtn {
+            position: fixed;
+            bottom: 2rem; /* 32px */
+            right: 2rem; /* 32px */
+            z-index: 100;
+            height: 3.5rem; /* 56px */
+            width: 3.5rem; /* 56px */
+            border-radius: 9999px; /* full */
+            background-color: var(--color-accent);
+            color: white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+            opacity: 0;
+            transform: translateY(40px);
+            pointer-events: none;
+            border: none;
+        }
+        #backToTopBtn.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* --- NEW: Bar Chart Animation --- */
+        @keyframes growUp {
+            from { transform: scaleY(0); }
+            to { transform: scaleY(1); }
+        }
+        .bar-animated {
+            transform-origin: bottom;
+            transform: scaleY(0); /* Start scaled down */
+        }
+        .bar-chart.is-visible .bar-animated {
+            animation: growUp 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <!-- Parallax Background Shapes --><div id="parallax-shape-1"></div>
+    <div id="parallax-shape-2"></div>
+    <div id="parallax-shape-3"></div>
+
+    <!-- UPDATED: Floating 3D ID Card Container with New Card Design -->
+    <div id="floating-card-container">
+        
+        <!-- CARD FRONT -->
+        <div id="card-front" class="card-face p-5">
+            <div class="flex items-center mb-6">
+                <div class="w-9 h-9 rounded-full mr-2.5 bg-white bg-contain bg-center" style="background-image: url('Lasbela_University_of_Agriculture,_Water_and_Marine_Sciences_logo.png');"></div>
+                <p class="text-[10px] font-medium leading-snug uppercase max-w-[80%]">LASBELA UNIVERSITY OF AGRICULTURE WATER AND MARINE SCIENCES, UTHAL BALOCHISTAN</p>
+            </div>
+            <div class="mt-12">
+                <h1 class="text-2xl font-black tracking-wider m-0 mb-1.5" id="front-name">M.JAMSHED.YOUNIS</h1>
+                <p class="text-xl m-0 tracking-wider" id="front-reg-no">2K21-CS-11</p>
+            </div>
+            <p class="text-sm font-bold uppercase m-0 absolute bottom-5 left-5" id="front-program">BS COMPUTER SCIENCE</p>
+            <div class="absolute top-0 right-0 h-full w-10 bg-white/10 rounded-r-2xl">
+                <p class="absolute left-1/2 top-1/2 -rotate-90 -translate-x-1/2 -translate-y-1/2 origin-center text-base tracking-[4px] font-bold whitespace-nowrap uppercase text-white w-[250px] text-center">NEXTGEN ID CARD</p>
+            </div>
+            <div class="absolute bottom-5 right-5 text-right leading-none">
+                <div class="text-2xl font-black tracking-widest mb-1.5">8067</div>
+                <div class="text-[8px] leading-tight tracking-widest opacity-60 font-mono">
+                    &lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD BACK -->
+        <div id="card-back" class="card-face p-5">
+            <div style="grid-area: photo;" class="w-[90px] h-[110px] bg-gray-200 rounded-lg flex justify-center items-center overflow-hidden border-2 border-[#7c3aed] bg-cover bg-center" id="student-photo">
+                <!-- Photo will be set here -->
+            </div>
+            <div style="grid-area: info;" class="text-[13px] self-center leading-snug">
+                <table class="w-full border-collapse">
+                    <tr><td class="font-bold w-[70px] pr-1 whitespace-nowrap">F/Name:</td><td id="back-father-name" class="break-words">FATHER'S NAME</td></tr>
+                    <tr><td class="font-bold w-[70px] pr-1 whitespace-nowrap">Reg. No:</td><td id="back-reg-no" class="break-words">REGISTRATION NO</td></tr>
+                    <tr><td class="font-bold w-[70px] pr-1 whitespace-nowrap">Faculty:</td><td id="back-faculty" class="break-words">FACULTY</td></tr>
+                    <tr><td class="font-bold w-[70px] pr-1 whitespace-nowrap">Session:</td><td id="back-session" class="break-words">SESSION</td></tr>
+                    <tr><td class="font-bold w-[70px] pr-1 whitespace-nowrap">Program:</td><td id="back-program" class="break-words">PROGRAM</td></tr>
+                </table>
+            </div>
+            <div style="grid-area: instructions;" class="mt-0">
+                <h3 class="text-[10px] m-0 mb-1 uppercase font-extrabold">INSTRUCTIONS</h3>
+                <ol class="text-[8px] pl-3.5 m-0 space-y-0.5">
+                    <li class="mb-1">Students must keep this card during the classes and show on demand by administration.</li>
+                    <li class="mb-1">If the card is lost, please contact the issuing authority</li>
+                    <li>Rs. 500/- will be charged for issuance of a new card</li>
+                </ol>
+            </div>
+            <div style="grid-area: emergency;" class="text-center bg-white/20 p-1.5 text-[10px] rounded-lg mt-1 font-medium shadow-lg break-words">
+                In case of emergency please contact <strong class="text-yellow-300">+92853-610246</strong>
+            </div>
+            <div style="grid-area: footer;" class="flex justify-between items-end mt-2.5">
+                <div class="text-sm font-bold italic" id="back-valid-upto">Valid Upto: <strong>12/27</strong></div>
+                <div class="text-right leading-none">
+                    <div class="text-2xl font-black tracking-widest mb-1.5">8067</div>
+                    <div class="text-[8px] leading-tight tracking-widest opacity-60 font-mono">
+                        &lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Navigation Header --><header class="header fixed top-0 w-full backdrop-blur-md z-[1000] transition-all duration-300" id="mainHeader">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="Landing Page.html" id="logo-link" class="text-3xl font-extrabold tracking-wider">
+                NEXTGEN<span class="text-blue-500">.ID</span>
+            </a> 
+            <nav id="main-nav" class="hidden md:flex space-x-10 text-lg">
+                <a href="#features" class="hover:text-blue-500 transition duration-200 font-medium">Necessity</a>
+                <a href="#solution" class="hover:text-blue-500 transition duration-200 font-medium">Solution</a>
+                <a href="#services" class="hover:text-blue-500 transition duration-200 font-medium">Services</a>
+                <a href="#contact" class="hover:text-blue-500 transition duration-200 font-medium">Contact</a> 
+            </nav>
+            <div class="flex items-center space-x-4">
+                <div class="theme-switcher-container">
+                    <span class="icon">☀️</span>
+                    <label class="switch">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="slider"></span>
+                    </label>
+                    <span class="icon">🌙</span>
+                </div>
+                <!-- NEW: Sign In Dropdown -->
+                <div class="relative" id="signInDropdownContainer">
+                    <button id="signInBtn" class="px-5 py-2 text-sm bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition duration-150 shadow-blue-500/50 shadow-md flex items-center">
+                        Sign In
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div id="signInDropdown" class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-xl py-2 z-50">
+                        <a href="Main login page.html" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                            Super Admin
+                        </a>
+                        <a href="home.html" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                            Sub Admin
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </header>
+
+    <!-- Hero Section --><section class="relative pt-48 pb-32 text-center overflow-hidden" id="home">
+        <div class="max-w-5xl mx-auto px-6 section-content">
+            <h1 id="hero-title" class="text-7xl lg:text-8xl font-black mb-6 leading-tight" data-aos="fade-up" style="transform: translateZ(50px);">
+                THE <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-violet-500">DIGITAL IDENTITY</span> FOR CAMPUS
+            </h1>
+            <p id="hero-subtitle" class="text-xl lg:text-2xl mb-12 max-w-4xl mx-auto" data-aos="fade-up" data-aos-delay="100" style="transform: translateZ(30px);">
+                A unified, decentralized solution that revolutionizes access control, financial transactions, and academic verification across the LUAWMS ecosystem.
+            </p>
+             
+            <a href="#solution" class="inline-block px-10 py-4 text-xl font-semibold rounded-full shadow-lg transition duration-300 bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 text-white" data-aos="fade-up" data-aos-delay="200" style="transform: translateZ(20px);">
+                Explore the Architecture
+            </a>
+
+            
+            <!-- Dynamic Dashboard Mockup (Reacts to Mouse Movement) --><div id="dashboard-mockup" 
+                 class="relative mt-24 p-8 rounded-3xl overflow-hidden shadow-2xl transition-all duration-700 text-left bg-gray-800/40 border border-gray-700" 
+                 data-aos="zoom-in"
+                 style="height: 600px; transform: rotateX(2deg) translateZ(10px) scale(1.0); transform-origin: top center; backdrop-filter: blur(10px); color: var(--color-text);">
+                
+                <div class="mb-6 border-b border-gray-700 pb-4 flex justify-between items-center">
+                    <h3 class="text-3xl font-bold text-blue-400">LIVE SYSTEM INTEGRITY FEED</h3>
+                    <span class="text-green-400 font-mono text-lg flex items-center">
+                        <span class="relative flex h-3 w-3 mr-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                        </span>
+                        OPERATIONAL
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 h-[calc(100%-60px)]">
+                    
+                    <!-- KPI Panel --><div class="space-y-6">
+                        <div class="p-4 rounded-xl bg-gray-900/70 kpi-item border border-blue-800/50">
+                            <p class="text-sm">Total Students</p>
+                            <p class="text-5xl font-extrabold" data-count-up="20">0</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-gray-900/70 kpi-item border border-violet-800/50" style="animation-delay: 0.5s;">
+                            <p class="text-sm">Smart Cards Issued</p>
+                            <p class="text-5xl font-extrabold" data-count-up="13">0</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-gray-900/70 kpi-item border border-teal-800/50" style="animation-delay: 1s;">
+                            <p class="text-sm">Pending Cards</p>
+                            <p class="text-5xl font-extrabold" data-count-up="7">0</p>
+                        </div>
+                        
+                        <!-- Mini Status Card --><div class="p-4 rounded-xl bg-gradient-to-br from-blue-900/80 to-violet-900/80 mt-8 border border-white/10 mini-status-card">
+                               <p class="text-lg font-semibold mb-1">LUAWMS - Dashboard</p>
+                               <p class="text-xs">Last sync: 12:35:45 PM</p>
+                               <div class="h-2 bg-green-500 rounded-full mt-2 w-3/4"></div>
+                           </div>
+                    </div>
+                    
+                    <!-- Activity Chart (Bar Graph Mockup) --><div class="md:col-span-2 p-6 rounded-xl border border-gray-700 flex flex-col bar-chart">
+                        <h4 class="text-xl font-semibold mb-6">Hourly Access Point Usage (Total Scans)</h4>
+                        <div class="flex-grow flex items-end justify-between h-full space-x-2 p-2">
+                            <!-- Bar 1: Library --><div class="flex flex-col items-center justify-end h-full w-1/6">
+                                <div class="w-full rounded-t-lg bg-blue-500 bar-animated" style="height: 75%; animation-delay: 0.1s;"></div>
+                                <span class="text-xs mt-1">Lib</span>
+                            </div>
+                            <!-- Bar 2: Hostels --><div class="flex flex-col items-center justify-end h-full w-1/6">
+                                <div class="w-full rounded-t-lg bg-violet-500 bar-animated" style="height: 95%; animation-delay: 0.2s;"></div>
+                                <span class="text-xs mt-1">Hstl</span>
+                            </div>
+                            <!-- Bar 3: Cafeteria --><div class="flex flex-col items-center justify-end h-full w-1/6">
+                                <div class="w-full rounded-t-lg bg-green-500 bar-animated" style="height: 80%; animation-delay: 0.3s;"></div>
+                                <span class="text-xs mt-1">Caft</span>
+                            </div>
+                            <!-- Bar 4: Labs --><div class="flex flex-col items-center justify-end h-full w-1/6">
+                                <div class="w-full rounded-t-lg bg-red-500 bar-animated" style="height: 60%; animation-delay: 0.4s;"></div>
+                                <span class="text-xs mt-1">Labs</span>
+                            </div>
+                            <!-- Bar 5: Admin --><div class="flex flex-col items-center justify-end h-full w-1/6">
+                                <div class="w-full rounded-t-lg bg-yellow-500 bar-animated" style="height: 40%; animation-delay: 0.5s;"></div>
+                                <span class="text-xs mt-1">Adm</span>
+                            </div>
+                        </div>
+                        <p class="text-center text-sm mt-4 section-subtitle">Data snapshot from 11:00 AM - 12:00 PM</p>
+                    </div>
+                    
+                    <!-- Live Security Log (Bottom Section) --><div class="md:col-span-3 p-6 rounded-xl border border-red-800/30 overflow-y-auto max-h-[150px] log-panel">
+                        <h4 class="text-xl font-semibold mb-4 text-red-400">Live Security & Integrity Log</h4>
+                        <div class="font-mono text-sm space-y-1">
+                            <p class="text-green-400 log-entry" style="animation-delay: 0s;">[12:35:59] ACCESS GRANTED: 4235-Lib-NFC</p>
+                            <p class="text-yellow-400 log-entry" style="animation-delay: 0.1s;">[12:36:01] WARNING: Ledger sync latency 85ms</p>
+                            <p class="text-green-400 log-entry" style="animation-delay: 0.2s;">[12:36:05] TXN COMPLETE: 9002-Caft-Wallet (Rs. 150)</p>
+                            <p class="text-red-400 log-entry" style="animation-delay: 0.3s;">[12:36:12] AUTH FAILED: ID 7811-Hstl-Bio (Tamper attempt)</p>
+                            <p class="text-green-400 log-entry" style="animation-delay: 0.4s;">[12:36:15] ACCESS GRANTED: 1055-Labs-Bio</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End Dynamic Dashboard Mockup --></div>
+    </section>
+
+    <!-- Features Section --><section class="py-32 section-separator" id="features">
+        <div class="max-w-6xl mx-auto px-6 section-content">
+            <h2 class="text-5xl font-extrabold text-center mb-20 section-title" data-aos="fade-up" style="transform: translateZ(30px);">
+                The Imperative for Digital Transformation
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+                
+                <!-- Flip Card 1: System Convergence -->
+                <div class="flip-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <p class="text-5xl mb-5 text-blue-500">📡</p>
+                            <h3 class="text-2xl font-bold">System Convergence</h3>
+                        </div>
+                        <div class="flip-card-back">
+                            <p>Integrate disparate campus systems (Library, Accounts, Security) into a single, unified API endpoint.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flip Card 2: Zero-Trust Security -->
+                <div class="flip-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <p class="text-5xl mb-5 text-violet-500">🛡️</p>
+                            <h3 class="text-2xl font-bold">Zero-Trust Security</h3>
+                        </div>
+                        <div class="flip-card-back">
+                            <p>Implement multi-factor biometric authentication across all physical and digital access points.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flip Card 3: Operational Velocity -->
+                <div class="flip-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <p class="text-5xl mb-5 text-green-500">⚡</p>
+                            <h3 class="text-2xl font-bold">Operational Velocity</h3>
+                        </div>
+                        <div class="flip-card-back">
+                            <p>Achieve near-instantaneous transaction and verification times for high-volume campus traffic.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flip Card 4: Cashless Economy -->
+                <div class="flip-card" data-aos="fade-up" data-aos-delay="400">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <p class="text-5xl mb-5 text-red-500">💰</p>
+                            <h3 class="text-2xl font-bold">Cashless Economy</h3>
+                        </div>
+                        <div class="flip-card-back">
+                            <p>Enable a fully digital, in-house financial system for fees, cafeteria, and bookstore purchases.</p>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </section>
+
+    <!-- Solution Architecture Section --><section class="py-32" id="solution">
+        <div class="max-w-6xl mx-auto px-6 section-content grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+            
+            <div class="order-2 lg:order-1">
+                <h2 class="text-5xl font-bold mb-6 section-title" data-aos="fade-right" style="transform: translateZ(30px);">
+                    The NextGen ID Architecture
+                </h2>
+                <p class="text-xl mb-8 section-subtitle" data-aos="fade-right" data-aos-delay="100" style="transform: translateZ(20px);">
+                    We are replacing fragmented legacy systems with a secure, centralized cloud database linked to multi-protocol physical access hardware (NFC, QR, Biometric).
+                </p>
+                
+                <div class="p-6 rounded-xl border border-blue-600 mb-8 decentralized-trust-box" data-aos="fade-up">
+                    <p class="font-bold text-blue-400 text-xl mb-2">Decentralized Trust (Our Core Principle):</p>
+                    <p class="service-card-text" style="transform: translateZ(10px);">
+                        Every transaction and verification is instantly hashed and logged on a ledger, ensuring immutability, auditability, and absolute trust in the system's integrity.
+                    </p>
+                </div>
+
+                <a href="#" class="inline-block px-8 py-3 bg-gray-700 text-white font-medium rounded-lg hover:bg-gray-600 transition duration-300" style="transform: translateZ(10px); color: white !important;">
+                    Download Technical Specs
+                </a>
+            </div>
+            
+            <div class="card-mockup-wrapper order-1 lg:order-2 flex justify-center" data-aos="flip-right">
+                
+                <!-- Large Mockup Card --><div class="w-[480px] h-[300px] rounded-3xl shadow-2xl transition-all duration-700 p-10 relative card-shimmer verified-card"
+                     style="background: linear-gradient(145deg, #1f2937, #374151); transform: rotateY(10deg) rotateX(8deg) translateZ(50px);">
+                    <div class="text-3xl font-extrabold mb-2 text-blue-400">VERIFIED.</div>
+                    <p class="text-lg opacity-70 border-b border-gray-600 pb-2">Digital ID Token: E49D-F9A7-001</p>
+                    
+                    <div class="absolute bottom-10 left-10">
+                        <p class="text-4xl font-extrabold tracking-widest">NEXTGEN ID</p>
+                    </div>
+                    <div class="absolute bottom-10 right-10 text-right">
+                        <p class="text-lg font-mono text-gray-400">LUAWMS</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Services Section --><section class="py-32 section-separator" id="services">
+        <div class="max-w-6xl mx-auto px-6 section-content">
+            <h2 class="text-5xl font-extrabold text-center mb-20 section-title" data-aos="fade-up" style="transform: translateZ(30px);">
+                Integrated Service Modules
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                
+                <!-- Card 1: Access Control -->
+                <div class="p-8 rounded-2xl bg-gray-800/50 shadow-2xl border border-transparent backdrop-blur-md transition duration-300 hover:border-blue-500/50 service-card" 
+                     style="background-image: radial-gradient(circle at top left, rgba(59, 130, 246, 0.15), transparent 40%);"
+                     data-aos="fade-up" data-aos-delay="100">
+                    <div class="text-4xl mb-5">🔑</div>
+                    <h3 class="text-3xl font-bold mb-6 text-blue-400">Access Control Layer</h3>
+                    <ul class="space-y-4 service-card-text">
+                        <li class="flex items-center"><span class="text-blue-500 mr-3">✓</span> Secure Hostel & Lab Entry</li>
+                        <li class="flex items-center"><span class="text-blue-500 mr-3">✓</span> Automated Attendance Logging</li>
+                        <li class="flex items-center"><span class="text-blue-500 mr-3">✓</span> Library Resource Checkout</li>
+                    </ul>
+                </div>
+
+                <!-- Card 2: Financial System -->
+                <div class="p-8 rounded-2xl bg-gray-800/50 shadow-2xl border border-transparent backdrop-blur-md transition duration-300 hover:border-violet-500/50 service-card" 
+                     style="background-image: radial-gradient(circle at top left, rgba(168, 85, 247, 0.15), transparent 40%);"
+                     data-aos="fade-up" data-aos-delay="200">
+                    <div class="text-4xl mb-5">💸</div>
+                    <h3 class="text-3xl font-bold mb-6 text-violet-400">Financial Ledger System</h3>
+                    <ul class="space-y-4 service-card-text">
+                        <li class="flex items-center"><span class="text-violet-500 mr-3">✓</span> Micro-Payment Processing</li>
+                        <li class="flex items-center"><span class="text-violet-500 mr-3">✓</span> Fee Management Integration</li>
+                        <li class="flex items-center"><span class="text-violet-500 mr-3">✓</span> Campus Digital Wallet</li>
+                    </ul>
+                </div>
+
+                <!-- Card 3: Data Integrity -->
+                <div class="p-8 rounded-2xl bg-gray-800/50 shadow-2xl border border-transparent backdrop-blur-md transition duration-300 hover:border-green-500/50 service-card" 
+                     style="background-image: radial-gradient(circle at top left, rgba(34, 197, 94, 0.15), transparent 40%);"
+                     data-aos="fade-up" data-aos-delay="300">
+                    <div class="text-4xl mb-5">📈</div>
+                    <h3 class="text-3xl font-bold mb-6 text-green-400">Data Integrity Module</h3>
+                    <ul class="space-y-4 service-card-text">
+                        <li class="flex items-center"><span class="text-green-500 mr-3">✓</span> Transcript Verification (QR)</li>
+                        <li class="flex items-center"><span class="text-green-500 mr-3">✓</span> Real-time User Audit Logs</li>
+                        <li class="flex items-center"><span class="text-green-500 mr-3">✓</span> Secure API Endpoints</li>
+                    </ul>
+                </div>
+                
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW: Team Section -->
+    <section class="py-32" id="team">
+        <div class="max-w-6xl mx-auto px-6 section-content">
+            <h2 class="text-5xl font-extrabold text-center mb-20 section-title" data-aos="fade-up" style="transform: translateZ(30px);">
+                Project Architects
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-16 text-center">
+                
+                <!-- Team Member 1 -->
+                <div class="team-member" data-aos="fade-up" data-aos-delay="100">
+                    <div class="relative inline-block mb-6">
+                        <img class="mx-auto h-40 w-40 rounded-full object-cover border-4 border-gray-700" src="https://placehold.co/160x160/a855f7/FFFFFF/png?text=MJY" alt="M. Jamshed Younis">
+                        <!-- Pulsing ring for the lead -->
+                        <div class="absolute inset-0 rounded-full ring-4 ring-violet-500 ring-offset-8 ring-offset-gray-900/50 animate-pulse"></div>
+                    </div>
+                    <h3 class="text-2xl font-bold">M. Jamshed Younis</h3>
+                    <p class="text-lg text-violet-400 font-semibold">Project Lead & Developer</p>
+                    <div class="mt-4 flex justify-center space-x-4">
+                        <a href="#" class="text-gray-500 hover:text-white transition-colors duration-200">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.165 6.839 9.49.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.031-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.03 1.595 1.03 2.688 0 3.848-2.338 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.001 10.001 0 0022 12c0-5.523-4.477-10-10-10z" clip-rule="evenodd" /></svg>
+                        </a>
+                        <a href="#" class="text-gray-500 hover:text-white transition-colors duration-200">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Team Member 2 -->
+                <div class="team-member" data-aos="fade-up" data-aos-delay="200">
+                    <img class="mx-auto h-40 w-40 rounded-full object-cover border-4 border-gray-700 mb-6" src="https://placehold.co/160x160/3b82f6/FFFFFF/png?text=AK" alt="Aariz Khan">
+                    <h3 class="text-2xl font-bold">Aariz Khan</h3>
+                    <p class="text-lg text-blue-400 font-semibold">UI/UX Designer</p>
+                    <div class="mt-4 flex justify-center space-x-4">
+                        <a href="#" class="text-gray-500 hover:text-white transition-colors duration-200">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.165 6.839 9.49.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.031-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.03 1.595 1.03 2.688 0 3.848-2.338 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.001 10.001 0 0022 12c0-5.523-4.477-10-10-10z" clip-rule="evenodd" /></svg>
+                        </a>
+                        <a href="#" class="text-gray-500 hover:text-white transition-colors duration-200">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Team Member 3 -->
+                <div class="team-member" data-aos="fade-up" data-aos-delay="300">
+                    <img class="mx-auto h-40 w-40 rounded-full object-cover border-4 border-gray-700 mb-6" src="https://placehold.co/160x160/10b981/FFFFFF/png?text=Member" alt="Team Member 3">
+                    <h3 class="text-2xl font-bold">Team Member 3</h3>
+                    <p class="text-lg text-green-400 font-semibold">Role</p>
+                    <div class="mt-4 flex justify-center space-x-4">
+                        <a href="#" class="text-gray-500 hover:text-white transition-colors duration-200">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.165 6.839 9.49.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.031-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.03 1.595 1.03 2.688 0 3.848-2.338 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.001 10.001 0 0022 12c0-5.523-4.477-10-10-10z" clip-rule="evenodd" /></svg>
+                        </a>
+                        <a href="#" class="text-gray-500 hover:text-white transition-colors duration-200">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Team Member 4 -->
+                <div class="team-member" data-aos="fade-up" data-aos-delay="400">
+                    <img class="mx-auto h-40 w-40 rounded-full object-cover border-4 border-gray-700 mb-6" src="https://placehold.co/160x160/ef4444/FFFFFF/png?text=Member" alt="Team Member 4">
+                    <h3 class="text-2xl font-bold">Team Member 4</h3>
+                    <p class="text-lg text-red-400 font-semibold">Role</p>
+                    <div class="mt-4 flex justify-center space-x-4">
+                        <a href="#" class="text-gray-500 hover:text-white transition-colors duration-200">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.165 6.839 9.49.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.031-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.03 1.595 1.03 2.688 0 3.848-2.338 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.001 10.001 0 0022 12c0-5.523-4.477-10-10-10z" clip-rule="evenodd" /></svg>
+                        </a>
+                        <a href="#" class="text-gray-500 hover:text-white transition-colors duration-200">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section --><section class="py-24 border-t border-b border-gray-700 contact-section" id="contact" style="transform-style: preserve-3d;">
+        <div class="max-w-4xl mx-auto px-6 text-center section-content">
+            <h2 class="text-5xl font-extrabold mb-5 section-title" data-aos="fade-up" style="transform: translateZ(20px);">
+                Get in Touch
+            </h2>
+            <p class="text-xl opacity-80 mb-12 section-subtitle" data-aos="fade-up" data-aos-delay="100" style="transform: translateZ(10px);">
+                Have a question or want to schedule a demo? Fill out the form below, and our team will get back to you.
+            </p>
+            
+            <!-- New Contact Form -->
+            <form class="max-w-2xl mx-auto text-left contact-form" action="https://formspree.io/f/YOUR_UNIQUE_FORM_ID" method="POST" data-aos="fade-up" data-aos-delay="200">
+                <!-- New: Add this hidden input to redirect to your thank you page -->
+                <input type="hidden" name="_next" value="Thank You.html">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label for="contact-name" class="block mb-2 text-sm font-medium">Your Name</label>
+                        <input type="text" id="contact-name" name="name" class="bg-gray-700/50 border border-gray-600 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 transition duration-200" placeholder="John Doe" required>
+                    </div>
+                    <div>
+                        <label for="contact-email" class="block mb-2 text-sm font-medium">Your Email</label>
+                        <input type="email" id="contact-email" name="email" class="bg-gray-700/50 border border-gray-600 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 transition duration-200" placeholder="name@company.com" required>
+                    </div>
+                </div>
+                <div class="mb-8">
+                    <label for="contact-message" class="block mb-2 text-sm font-medium">Your Message</label>
+                    <textarea id="contact-message" name="message" rows="5" class="bg-gray-700/50 border border-gray-600 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3 transition duration-200" placeholder="Let us know how we can help..." required></textarea>
+                </div>
+                <div class="text-center">
+                    <button type="submit" class="inline-block px-10 py-4 text-lg font-semibold rounded-full shadow-lg transition duration-300 bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 text-white">
+                        Send Message
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer --><footer class="py-8 text-center section-subtitle site-footer">
+        <p class="text-sm">&copy; 2024 NEXTGEN.ID Architecture | LUAWMS Project</p>
+        <div class="mt-2 space-x-4 text-xs">
+            <a href="#">API Documentation</a>
+            <a href="#">Security Protocol</a>
+        </div>
+    </footer>
+    
+    <!-- NEW: Back to Top Button -->
+    <button id="backToTopBtn" title="Go to top">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+        </svg>
+    </button>
+
+    <!-- Load AOS Script --><script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        // --- NEW: CARD FLIP LOGIC WITH GLOW ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const cardContainer = document.getElementById('floating-card-container');
+            if (cardContainer) {
+                cardContainer.addEventListener('click', function() {
+                    this.classList.toggle('flipped');
+                    this.classList.add('flipping'); // Add class to trigger animation
+                });
+
+                // Remove the animation class after the flip is complete
+                cardContainer.addEventListener('transitionend', function() {
+                    this.classList.remove('flipping');
+                });
+            }
+        });
+        const header = document.getElementById('mainHeader');
+        const floatingCardContainer = document.getElementById('floating-card-container');
+        const dashboardMockup = document.getElementById('dashboard-mockup');
+        const backToTopBtn = document.getElementById('backToTopBtn'); // NEW
+        
+        // Parallax background shapes
+        const shape1 = document.getElementById('parallax-shape-1');
+        const shape2 = document.getElementById('parallax-shape-2');
+        const shape3 = document.getElementById('parallax-shape-3');
+
+        // --- MOUSE MOVEMENT (3D TILT EFFECT) ---
+        function handleMouseMove(e) {
+            if (window.innerWidth <= 1280) return; // Disable on smaller screens
+
+            const { clientX, clientY } = e;
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+
+            // Normalize coordinates from -1 to 1 based on center
+            const x = (clientX - centerX) / centerX;
+            const y = (clientY - centerY) / centerY;
+
+            // Apply rotation and translation to the floating card
+            if (floatingCardContainer) {
+                const maxCardRotate = 10;
+                const cardRotateY = x * maxCardRotate;
+                const cardRotateX = -y * maxCardRotate;
+
+                // Adjust the card's position slightly in 3D space
+                const cardTranslateX = x * 15;
+                const cardTranslateY = y * 15;
+                
+                // Get the current scroll-based transform (if any)
+                const scrollTransform = floatingCardContainer.getAttribute('data-scroll-transform') || '';
+
+                floatingCardContainer.style.transform = `${scrollTransform} scale(0.9) translateX(${cardTranslateX}px) translateY(${cardTranslateY}px) rotateX(${cardRotateX}deg) rotateY(${cardRotateY}deg)`;
+            }
+
+            // Apply rotation to the main dashboard mockup
+            if (dashboardMockup) {
+                const maxDashRotate = 6; // Increased from 1.5 for a more dramatic effect
+                const dashRotateY = -x * maxDashRotate;
+                const dashRotateX = y * maxDashRotate;
+                
+                dashboardMockup.style.transform = `translateZ(10px) rotateX(${dashRotateX}deg) rotateY(${dashRotateY}deg)`;
+            }
+        }
+        
+        // --- SCROLL MOVEMENT (PARALLAX & HEADER) ---
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            const windowHeight = window.innerHeight;
+            const documentHeight = document.documentElement.scrollHeight;
+            
+            // Header scroll effect
+            if (scrollY > 80) {
+                header.classList.add('scrolled', 'py-3');
+                header.classList.remove('py-4');
+            } else {
+                header.classList.remove('scrolled', 'py-3');
+                header.classList.add('py-4');
+            }
+
+            // NEW: Show/Hide Back to Top button
+            if (backToTopBtn) {
+                if (scrollY > 400) {
+                    backToTopBtn.classList.add('show');
+                } else {
+                    backToTopBtn.classList.remove('show');
+                }
+            }
+
+            // Calculate scroll progress (0 at top, 1 at bottom)
+            const maxScroll = documentHeight - windowHeight;
+            const scrollProgress = maxScroll > 0 ? scrollY / maxScroll : 0;
+            
+            // --- 3D CARD ROTATION & TRANSLATION (SCROLL-BASED) ---
+            if (floatingCardContainer) {
+                // Scroll-based rotation (more dramatic tilt change over scroll)
+                const rotateX = 10 - (scrollProgress * 25); // 10deg to -15deg
+                const rotateY = -15 + (scrollProgress * 40); // -15deg to 25deg
+
+                // Scroll-based translation (move card across the screen)
+                const translateX = -200 * scrollProgress; 
+                const translateY = 150 * scrollProgress; 
+                const translateZ = 50 * scrollProgress;
+
+                // Store the scroll transform part to combine with mouse movement
+                const scrollTransform = `translateX(${translateX}px) translateY(${translateY}px) translateZ(${translateZ}px)`;
+                floatingCardContainer.setAttribute('data-scroll-transform', scrollTransform);
+                
+                // Apply the combined transform (base rotation comes last)
+                floatingCardContainer.style.transform = `${scrollTransform} scale(0.9) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            }
+
+            // --- PARALLAX BACKGROUND SHAPES MOVEMENT (Fixed to viewport) ---
+            // Enhanced 3D-like movement on scroll
+            const scale1 = 1 - (scrollProgress * 0.3); // Shrinks as you scroll down
+            const scale2 = 1 + (scrollProgress * 0.2); // Grows as you scroll down
+            shape1.style.transform = `translateX(${scrollProgress * 150}px) translateY(${scrollY * 0.25}px) scale(${scale1})`;
+            shape2.style.transform = `translateX(${scrollProgress * -100}px) translateY(${scrollY * -0.1}px) scale(${scale2})`;
+            shape3.style.transform = `translateY(${scrollY * 0.45}px) rotate(${scrollProgress * 90}deg)`;
+        });
+
+        // NEW: Back to Top button click listener
+        if (backToTopBtn) {
+            backToTopBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        // Initialize Mouse Move listener
+        window.addEventListener('mousemove', handleMouseMove);
+        
+        // Initialize AOS
+        AOS.init({
+            duration: 900, 
+            once: true 
+        });
+
+        // --- NEW: COUNT-UP ANIMATION ON SCROLL ---
+        function animateCountUp(el) {
+            const target = parseInt(el.dataset.countUp, 10);
+            const duration = 2000; // Animation duration in milliseconds
+            let start = null;
+
+            const step = (timestamp) => {
+                if (!start) start = timestamp;
+                const progress = Math.min((timestamp - start) / duration, 1);
+                const currentNumber = Math.floor(progress * target);
+                
+                // Preserve any child elements (like the 'ms' span)
+                const childSpan = el.querySelector('span');
+                if (childSpan) {
+                    el.innerHTML = currentNumber.toLocaleString() + childSpan.outerHTML;
+                } else {
+                    el.textContent = currentNumber.toLocaleString();
+                }
+
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    // Find all elements with the data-count-up attribute and animate them
+                    document.querySelectorAll('[data-count-up]').forEach(el => animateCountUp(el));
+                    // Stop observing after the animation has been triggered
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 }); // Trigger when 50% of the element is visible
+
+        if (dashboardMockup) observer.observe(dashboardMockup);
+    </script>
+    
+    <script>
+        // --- NEW: THEME TOGGLE SCRIPT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const body = document.body;
+
+            // Function to apply theme
+            const applyTheme = (theme) => {
+                if (theme === 'dark') {
+                    body.classList.add('dark-mode');
+                    darkModeToggle.checked = true;
+                } else {
+                    body.classList.remove('dark-mode');
+                    darkModeToggle.checked = false;
+                }
+            };
+
+            // Apply saved theme on load, default to dark
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            applyTheme(savedTheme);
+
+            // Listen for toggle changes
+            darkModeToggle.addEventListener('change', () => {
+                const newTheme = body.classList.contains('dark-mode') ? 'light' : 'dark';
+                localStorage.setItem('theme', newTheme);
+                applyTheme(newTheme);
+            });
+        });
+
+        // --- NEW: SIGN IN DROPDOWN SCRIPT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const signInBtn = document.getElementById('signInBtn');
+            const signInDropdown = document.getElementById('signInDropdown');
+            const signInDropdownContainer = document.getElementById('signInDropdownContainer');
+
+            signInBtn.addEventListener('click', (event) => {
+                event.stopPropagation(); // Prevent the click from closing the dropdown immediately
+                signInDropdown.classList.toggle('dropdown-visible');
+            });
+
+            // Close dropdown if clicking outside of it
+            window.addEventListener('click', (event) => {
+                if (!signInDropdownContainer.contains(event.target)) {
+                    if (signInDropdown.classList.contains('dropdown-visible')) {
+                        signInDropdown.classList.remove('dropdown-visible');
+                    }
+                }
+            });
+        });
+    </script>
+
+    <script>
+        // --- NEW: SECTION TITLE ANIMATION ON SCROLL ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const titleObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target); // Animate only once
+                    }
+                });
+            }, {
+                rootMargin: '0px 0px -100px 0px', // Trigger animation a bit before it's fully on screen
+                threshold: 0.1
+            });
+
+            document.querySelectorAll('.section-title, .bar-chart').forEach(el => titleObserver.observe(el));
+        });
+    </script>
+
+    <script>
+        // --- NEW: DYNAMIC DATA LOADER FOR DASHBOARD MOCKUP ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Try to get student data saved by the main admin dashboard
+            const studentDataJSON = localStorage.getItem('allStudents');
+
+            if (studentDataJSON) {
+                try {
+                    const allStudents = JSON.parse(studentDataJSON);
+                    const total = allStudents.length;
+                    const issued = allStudents.filter(s => s.hasCard).length;
+                    const pending = total - issued;
+
+                    // Find the KPI elements
+                    const totalStudentsEl = document.querySelector('[data-count-up="20"]');
+                    const issuedCardsEl = document.querySelector('[data-count-up="13"]');
+                    const pendingCardsEl = document.querySelector('[data-count-up="7"]');
+
+                    // Update their 'data-count-up' attributes with live data
+                    if (totalStudentsEl) totalStudentsEl.dataset.countUp = total;
+                    if (issuedCardsEl) issuedCardsEl.dataset.countUp = issued;
+                    if (pendingCardsEl) pendingCardsEl.dataset.countUp = pending;
+                } catch (e) {
+                    console.error("Could not parse student data on landing page:", e);
+                }
+            }
+        });
+    </script>
+
+    <script>
+        // --- NEW: DYNAMIC CARD DATA LOADER ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if there's a specific student to display from the dashboard
+            const studentToShowJSON = localStorage.getItem('studentForLandingPageCard');
+
+            if (studentToShowJSON) {
+                try {
+                    const student = JSON.parse(studentToShowJSON);
+
+                    // --- Populate Front of the Card ---
+                    document.getElementById('front-name').textContent = student.name.toUpperCase();
+                    document.getElementById('front-reg-no').textContent = student.studentId;
+                    document.getElementById('front-program').textContent = student.department.toUpperCase();
+                    // Note: The card number '8067' is hardcoded in the design, so we won't change it here.
+
+                    // --- Populate Back of the Card ---
+                    document.getElementById('back-father-name').textContent = student.fname || "N/A";
+                    document.getElementById('back-reg-no').textContent = student.studentId;
+                    document.getElementById('back-faculty').textContent = "Engineering Sciences & Technology"; // Default value
+                    document.getElementById('back-session').textContent = "2021-2025"; // Default value
+                    document.getElementById('back-program').textContent = student.department;
+                    document.getElementById('back-valid-upto').innerHTML = `Valid Upto: <strong>12/27</strong>`; // Default value
+
+                    // Handle the photo on the back
+                    const photoEl = document.getElementById('student-photo');
+                    if (student.photo) {
+                        photoEl.style.backgroundImage = `url('${student.photo}')`;
+                    } else {
+                        // Use a placeholder if no photo is available
+                        photoEl.style.backgroundImage = `url('data:image/svg+xml;utf8,&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%234b0082"&gt;&lt;path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/&gt;&lt;/svg&gt;')`;
+                        photoEl.style.backgroundSize = '80%';
+                        photoEl.style.backgroundRepeat = 'no-repeat';
+                    }
+
+                    // IMPORTANT: Clear the item from localStorage so it doesn't load again on refresh
+                    localStorage.removeItem('studentForLandingPageCard');
+
+                } catch (e) {
+                    console.error("Failed to parse student data for landing page card:", e);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thank You - NEXTGEN ID</title>
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* Reusing the same dark theme and orbs from the landing page */
+        /* Light Mode Variables (Default) */
+        :root {
+            --color-bg: #f8fafc;
+            --color-text: #0f172a;
+            --color-text-muted: #475569;
+            --color-accent: #2563eb;
+            --color-secondary-accent: #9333ea;
+            --color-card-bg: rgba(255, 255, 255, 0.8);
+            --color-card-border: #e2e8f0;
+        }
+        /* Dark Mode Variables */
+        body.dark-mode {
+            --color-bg: #0A0C10;
+            --color-text: #e2e8f0;
+            --color-text-muted: #94a3b8;
+            --color-accent: #3b82f6;
+            --color-secondary-accent: #a855f7;
+            --color-card-bg: rgba(30, 41, 59, 0.6);
+            --color-card-border: rgba(59, 130, 246, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg); 
+            color: var(--color-text);
+            overflow: hidden;
+        }
+
+        #parallax-shape-1, #parallax-shape-2, #parallax-shape-3 {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(180px);
+            z-index: 1; 
+            pointer-events: none;
+            opacity: 0.25;
+        }
+        #parallax-shape-1 {
+            background: var(--color-accent);
+            width: 550px; height: 550px;
+            top: 50px; left: -200px;
+        }
+        #parallax-shape-2 {
+            background: var(--color-secondary-accent);
+            width: 700px; height: 700px;
+            bottom: -100px; right: -300px;
+        }
+        #parallax-shape-3 {
+            background: rgba(255, 255, 255, 0.1);
+            width: 250px; height: 250px;
+            top: 70vh; left: 40vw;
+        }
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <!-- Parallax Background Shapes -->
+    <div id="parallax-shape-1"></div>
+    <div id="parallax-shape-2"></div>
+    <div id="parallax-shape-3"></div>
+
+    <div class="content-wrapper text-center p-8 max-w-2xl mx-auto rounded-2xl backdrop-blur-md" style="background-color: var(--color-card-bg); border: 1px solid var(--color-card-border);">
+        <div class="text-7xl mb-6">✅</div>
+        <h1 class="text-5xl font-black mb-4 text-text">
+            Thank You!
+        </h1>
+        <p class="text-xl text-text-muted mb-10">
+            Your message has been sent successfully. Our team will review it and get back to you as soon as possible.
+        </p>
+        <a href="Landing Page.html" class="inline-block px-10 py-4 text-lg font-semibold rounded-full shadow-lg transition duration-300 bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 text-white">
+            Back to Home
+        </a>
+    </div>
+
+    <script>
+        // Apply theme from landing page
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            document.body.classList.remove('dark-mode');
+        } else {
+            document.body.classList.add('dark-mode');
+        }
+    </script>
+</body>
+</html>

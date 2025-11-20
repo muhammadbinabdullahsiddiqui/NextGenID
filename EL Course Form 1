@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUAWMS Student Form</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ================== Global Styles ================== */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #8c9ab7; /* Gehra neela rang */
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .form-container {
+            display: flex;
+            width: 90%; /* Overall container width */
+            max-width: 1400px; 
+            background: #007bff; /* Sidebar buttons ka background color, jaisa image mein hai */
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ================== Form Area (Left Side) ================== */
+        .form-area {
+            flex-grow: 1;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px 0 0 10px;
+            overflow-y: auto; /* Agar form bada ho toh scroll ho sake */
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            margin-right: 15px;
+        }
+
+        .title-section h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0b1c41;
+            margin: 0;
+        }
+
+        .form-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #007bff;
+            text-align: center;
+            margin-top: 10px;
+        }
+        
+        .form-content {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        /* LASBELA UNIVERSITY text styling */
+        .university-name {
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: #0b1c41;
+        }
+        
+        .university-name strong {
+            font-size: 1.1rem;
+            color: #007bff;
+        }
+
+        .section-heading {
+            font-weight: 700;
+            margin: 15px 0 5px;
+            font-size: 0.95rem;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 2px;
+        }
+
+        /* Form Fields Layout */
+        .form-fields p {
+            font-size: 0.85rem;
+            line-height: 2.5;
+            margin: 0;
+            white-space: nowrap; /* Taki text ek line mein rahe */
+        }
+
+        .form-fields input {
+            border: none;
+            border-bottom: 1px solid #333;
+            width: 150px; /* Input ki default width */
+            margin: 0 5px;
+            padding: 2px 0;
+            font-size: 0.85rem;
+        }
+        
+        .form-fields .full-width-input {
+            width: 80%;
+        }
+
+        .photo-placeholder {
+            float: right;
+            width: 100px;
+            height: 120px;
+            border: 1px solid #333;
+            text-align: center;
+            font-size: 0.7rem;
+            line-height: 120px;
+            color: #555;
+            margin-left: 20px;
+        }
+
+        /* Academic Records Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.8rem;
+        }
+        table, th, td {
+            border: 1px solid #333;
+        }
+        th, td {
+            padding: 5px;
+            text-align: center;
+            height: 40px;
+        }
+        th {
+            background-color: #f0f0f0;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .signature {
+            text-align: right;
+            margin-top: 30px;
+            font-size: 0.85rem;
+        }
+        .signature input {
+            border: none;
+            border-bottom: 1px solid #333;
+            width: 200px;
+            margin-right: 10px;
+        }
+
+        /* ================== Action Buttons (Right Side) ================== */
+        .action-sidebar {
+            width: 250px;
+            background-color: #007bff; /* Bright Blue */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .action-button {
+            width: 90%;
+            padding: 15px 10px;
+            margin: 15px 0;
+            background-color: #fff;
+            color: #0b1c41;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .action-button:hover {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="form-area">
+            <div class="header">
+                <img src="logo.png" alt="Logo" class="logo">
+                <div class="title-section">
+                    <h1>LUAWMS SMART STUDENTCARD</h1>
+                </div>
+            </div>
+
+            <div class="form-name">(Form 1)</div>
+            
+            <div class="form-content">
+                <div class="university-name">
+                    **LASBELA UNIVERSITY** <br> 
+                    OF AGRICULTURE, WATER AND MARINE SCIENCES - UTHAL <br>
+                    DISTRICT LASBELA, BALOCHISTAN
+                </div>
+
+                <div class="photo-placeholder">Paste Your Photo Here</div>
+
+                <div class="section-heading">ADMISSION FORM FOR ENGLISH LANGUAGE CENTRE</div>
+                <div class="form-fields">
+                    <p>Form No. _________________________</p>
+                    <p>Name of Applicant (In Capital) <input type="text" class="full-width-input"></p>
+                    <p>Father's Name <input type="text"> Date of Birth <input type="text"></p>
+                    <p>Higher Qualification <input type="text"> CNIC <input type="text"> / ______________</p>
+                    <p>Per LUAWMS (employees/students) Department/registration <input type="text"></p>
+                    <p>Father's/Guardian's Contact No <input type="text"> Personal Contact <input type="text"></p>
+                    <p>Father's Occupation <input type="text"> Guardian's Yearly Income <input type="text"></p>
+                    <p>District of Residence <input type="text"> Province <input type="text"></p>
+                    <p>Mailing Address: <input type="text" class="full-width-input"></p>
+                </div>
+                
+                <div class="section-heading">Academic Records</div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Certificate/ Roll # / Degree</th>
+                            <th>School / College / University</th>
+                            <th>Board / Group</th>
+                            <th>Passing Year</th>
+                            <th>Total Marks</th>
+                            <th>Obtained Marks</th>
+                            <th>Grade / Division</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>SSC / Equivalant</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>HSSC / Equivalant</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>Graduation</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                    </tbody>
+                </table>
+                
+                <div class="signature">
+                    Signature of Candidate: <input type="text">
+                </div>
+            </div>
+        </div>
+
+        <div class="action-sidebar">
+            <a href="dashboard.html" class="action-button">Back</a> 
+            <button class="action-button">Edite</button>
+            <button class="action-button">Print</button>
+            <button class="action-button">Forward</button>
+        </div>
+    </div>
+</body>
+</html>

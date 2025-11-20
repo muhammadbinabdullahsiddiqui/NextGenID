@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUAWMS Smart Student Card Dashboard</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ================== Theme Variables ================== */
+        :root {
+            /* Light Mode (Default) */
+            --color-bg: #0b1c41;
+            --color-sidebar-bg: #0b1c41;
+            --color-sidebar-border: #0056b3;
+            --color-content-card-bg: #ffffff;
+            --color-text-primary-card: #333;
+            --color-text-sidebar: #fff;
+            --color-text-sidebar-user: #aaa;
+            --color-nav-active: #87ceeb;
+            --color-card-placeholder-bg: #333;
+        }
+        body.dark-mode {
+            --color-bg: #111827;
+            --color-sidebar-bg: #1f2937;
+            --color-sidebar-border: #4b5563;
+            --color-content-card-bg: #374151;
+            --color-text-primary-card: #f9fafb;
+            --color-text-sidebar: #f9fafb;
+            --color-text-sidebar-user: #9ca3af;
+            --color-card-placeholder-bg: #4b5563;
+        }
+
+        /* ================== Global Styles ================== */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--color-bg);
+            color: var(--color-text-sidebar);
+            transition: background-color 0.3s ease;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ================== Sidebar Styles ================== */
+        .sidebar {
+            width: 300px;
+            background-color: var(--color-sidebar-bg); 
+            padding: 30px 20px;
+            box-sizing: border-box;
+            border-right: 5px solid var(--color-sidebar-border); 
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .logo {
+            width: 60px; 
+            height: 60px;
+            margin-bottom: 10px;
+            border-radius: 10px; 
+        }
+
+        .logo-section h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--color-text-sidebar);
+        }
+
+        .user-email {
+            font-size: 0.9rem;
+            color: var(--color-text-sidebar-user);
+            margin-top: 5px;
+        }
+
+        .navigation ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .navigation li {
+            margin: 20px 0;
+        }
+
+        .navigation a {
+            text-decoration: none;
+            color: var(--color-text-sidebar);
+            font-size: 1.1rem;
+            padding: 10px 0;
+            display: block;
+            transition: color 0.2s;
+        }
+
+        .navigation li.active a, .navigation a:hover {
+            color: var(--color-nav-active); 
+        }
+        .navigation li.active a {
+            font-weight: 700;
+        }
+        /* NEW: Style for standout home link */
+        .navigation li.home-link a {
+            background-color: rgba(135, 206, 235, 0.2); /* Light sky blue background */
+            border: 1px solid rgba(135, 206, 235, 0.4);
+            border-radius: 6px;
+            padding: 10px;
+            font-weight: 600;
+        }
+        .navigation li.home-link a:hover { color: #fff; background-color: rgba(135, 206, 235, 0.3); }
+
+        /* ================== Main Content Styles ================== */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            background-color: var(--color-bg); 
+        }
+
+        .dashboard-card {
+            background-color: var(--color-content-card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            color: var(--color-text-primary-card); 
+        }
+
+        .dashboard-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 5px;
+        }
+        .dashboard-header p {
+            font-size: 1.1rem;
+            color: var(--color-text-secondary-card);
+            margin-top: 0;
+            margin-bottom: 40px;
+        }
+
+        /* Form Cards Grid */
+        .forms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px; 
+        }
+
+        /* NEW: Updated Form Card Styles */
+        .form-card {
+            background-color: var(--color-card-placeholder-bg);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 180px;
+        }
+        .form-card-icon { font-size: 3rem; margin-bottom: 15px; }
+        .form-card-title {
+            font-weight: 600;
+            font-size: 1rem;
+            margin: 0;
+            color: var(--color-text-primary-card);
+            line-height: 1.4;
+        }
+
+        /* Form Card Link Style */
+        .form-card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            border-radius: 15px;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .form-card-link:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2), 0 0 0 2px var(--color-nav-active);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .forms-grid {
+                grid-template-columns: repeat(2, 1fr); 
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+                border-right: none;
+                border-bottom: 5px solid var(--color-sidebar-border);
+            }
+
+            .forms-grid {
+                grid-template-columns: 1fr; 
+            }
+        }
+
+        /* Theme Switcher Toggle */
+        .theme-switcher {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            margin-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .theme-switcher span { font-weight: 500; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .4s; border-radius: 26px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px;
+            left: 4px; bottom: 4px; background-color: white;
+            transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #10b981; }
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+        /* NEW: Custom Modal Styles */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none; justify-content: center; align-items: center;
+            z-index: 1000; opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.show { display: flex; opacity: 1; }
+        .modal-content {
+            background-color: var(--color-content-card-bg);
+            padding: 30px; border-radius: 12px;
+            width: 90%; max-width: 400px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            color: var(--color-text-primary-card);
+        }
+        .modal-content p { color: var(--color-text-secondary-card); }
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
+        .btn-danger { background-color: #ef4444; color: white; }
+        .btn-secondary { background-color: #6b7280; color: white; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo-section">
+                <a href="Landing Page.html" style="text-decoration: none; color: inherit;" class="confirm-navigation">
+                    <img src="logo.png" alt="LUAWMS Logo" class="logo"> 
+                    <h1>LUAWMS SMART STUDENTCARD (NEXT GEN)</h1>
+                </a>
+                <p class="user-email" id="miniAdminUserEmail">loading...</p>
+            </div>
+            
+            <nav class="navigation">
+                <ul>
+                    <li class="home-link"><a href="Landing Page.html" class="confirm-navigation">🏠 Home Page</a></li>
+                    <li class="active"><a href="#">Dashboard</a></li>
+                    <li><a href="Mini admin card details.html" class="active">Card Details</a></li>
+                    <li><a href="Mini admin settings.html">Settings</a></li>
+                    <li class="theme-switcher">
+                        <span>Dark Mode</span>
+                        <label class="switch">
+                            <input type="checkbox" id="darkModeToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </li>
+                    <li><a href="home.html" id="logoutLink">Logout</a></li> 
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-card">
+                <div class="dashboard-header">
+                    <h2>Dashboard</h2>
+                    <p id="welcomeMessage">Welcome! Select an action to begin.</p>
+                </div>
+                <div class="forms-grid" id="formsGrid">
+                    <!-- Form cards will be dynamically loaded here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- NEW: Custom Confirmation Modal -->
+    <div id="confirmNavModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Leave Page?</h2>
+            <p style="margin-bottom: 25px;">
+                Are you sure you want to leave the dashboard and return to the landing page?
+            </p>
+            <div style="display: flex; justify-content: center; gap: 15px;">
+                <button id="confirmNavCancel" class="btn btn-secondary">Stay on Page</button>
+                <button id="confirmNavProceed" class="btn btn-danger">Leave Page</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const body = document.body;
+            const formsGrid = document.getElementById('formsGrid');
+
+            // --- Personalize Dashboard for Logged-in User ---
+            const loggedInAdminData = sessionStorage.getItem('loggedInMiniAdmin');
+            if (loggedInAdminData) {
+                const admin = JSON.parse(loggedInAdminData);
+                document.getElementById('miniAdminUserEmail').textContent = admin.email;
+                document.getElementById('welcomeMessage').textContent = `Welcome, ${admin.role} Admin! Select an action to begin.`;
+            } else {
+                // If no one is logged in, redirect to login page
+                window.location.href = 'home.html';
+            }
+
+            // --- UPDATED: Helper function to get an icon based on theme ---
+            function getIconForForm(formName, theme) {
+                const name = formName.toLowerCase();
+                const isDarkMode = theme === 'dark';
+
+                // Return a different icon based on the theme
+                if (name.includes('library')) return isDarkMode ? '📚' : '📖';
+                if (name.includes('card') || name.includes('details')) return isDarkMode ? '💳' : '📇';
+                if (name.includes('security') || name.includes('gate')) return isDarkMode ? '🛡️' : '🔐';
+                if (name.includes('entry') || name.includes('access')) return isDarkMode ? '🚪' : '➡️';
+                if (name.includes('finance') || name.includes('fee')) return isDarkMode ? '💰' : '💵';
+                if (name.includes('attendance')) return isDarkMode ? '✅' : '✔️';
+                
+                return isDarkMode ? '📄' : '📑'; // Default icon
+            }
+
+            // --- Dynamically Load Forms ---
+            function loadForms() {
+                const forms = JSON.parse(localStorage.getItem('dashboardForms')) || [];
+                formsGrid.innerHTML = ''; // Clear any existing content
+
+                // NEW: Determine the current theme to pass to the icon function
+                const currentTheme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+
+                if (forms.length > 0) {
+                    forms.forEach(form => {
+                        // UPDATED: Pass the current theme to get the correct icon
+                        const icon = getIconForForm(form.name, currentTheme);
+                        
+                        // NEW: Use Google Docs Viewer for uploaded files to force opening in a new tab
+                        let formUrl = form.url;
+                        if (form.fileName) { // This indicates it's an uploaded file with a data: URL
+                            formUrl = `https://docs.google.com/gview?url=${encodeURIComponent(form.url)}&embedded=true`;
+                        }
+
+                        const formCardHTML = `
+                            <a href="${formUrl}" class="form-card-link" target="_blank">
+                                <div class="form-card">
+                                    <div class="form-card-icon">${icon}</div>
+                                    <p class="form-card-title">${form.name}</p>
+                                </div>
+                            </a>
+                        `;
+                        formsGrid.innerHTML += formCardHTML;
+                    });
+                } else {
+                    formsGrid.innerHTML = `
+                        <div style="grid-column: 1 / -1; text-align: center; padding: 40px 0; opacity: 0.7;">
+                            <p style="font-size: 1.2rem;">No actions available.</p>
+                            <p style="color: var(--color-text-secondary-card);">Please contact the Super Admin to assign forms to your role.</p>
+                        </div>
+                    `;
+                }
+            }
+
+            loadForms();
+
+            // Apply saved theme on load
+            if (localStorage.getItem('miniAdminTheme') === 'dark') {
+                body.classList.add('dark-mode');
+                darkModeToggle.checked = true;
+            } else {
+                body.classList.remove('dark-mode');
+                darkModeToggle.checked = false;
+            }
+
+            darkModeToggle.addEventListener('change', () => {
+                body.classList.toggle('dark-mode');
+                localStorage.setItem('miniAdminTheme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+            });
+
+            // --- Logout Confirmation ---
+            const logoutLink = document.getElementById('logoutLink');
+            if (logoutLink) {
+                logoutLink.addEventListener('click', function(event) {
+                    event.preventDefault(); // Prevent the link from navigating immediately
+                    sessionStorage.removeItem('loggedInMiniAdmin'); // Clear session on logout
+                    if (confirm('Are you sure you want to log out?')) {
+                        window.location.href = this.href; // Proceed to logout if confirmed
+                    }
+                });
+            }
+
+            // --- NEW: Custom Confirmation Modal for Navigation ---
+            const confirmNavModal = document.getElementById('confirmNavModal');
+            const confirmNavProceed = document.getElementById('confirmNavProceed');
+            const confirmNavCancel = document.getElementById('confirmNavCancel');
+            const homeLinks = document.querySelectorAll('.confirm-navigation');
+            let navigationUrl = '';
+
+            homeLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    navigationUrl = this.href;
+                    confirmNavModal.classList.add('show');
+                });
+            });
+
+            confirmNavCancel.addEventListener('click', () => {
+                confirmNavModal.classList.remove('show');
+            });
+
+            confirmNavProceed.addEventListener('click', () => {
+                if (navigationUrl) {
+                    window.location.href = navigationUrl;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

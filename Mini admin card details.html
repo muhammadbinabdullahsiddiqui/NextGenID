@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card Details - LUAWMS Smart Student Card</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ================== Theme Variables ================== */
+        :root {
+            --color-bg: #0b1c41;
+            --color-sidebar-bg: #0b1c41;
+            --color-sidebar-border: #0056b3;
+            --color-content-card-bg: #ffffff;
+            --color-text-primary-card: #333;
+            --color-text-secondary-card: #6b7280;
+            --color-text-sidebar: #fff;
+            --color-text-sidebar-user: #aaa;
+            --color-nav-active: #87ceeb;
+            --color-input-border: #ccc;
+        }
+        body.dark-mode {
+            --color-bg: #111827;
+            --color-sidebar-bg: #1f2937;
+            --color-sidebar-border: #4b5563;
+            --color-content-card-bg: #374151;
+            --color-text-primary-card: #f9fafb;
+            --color-text-secondary-card: #9ca3af;
+            --color-text-sidebar: #f9fafb;
+            --color-text-sidebar-user: #9ca3af;
+            --color-input-border: #6b7280;
+        }
+
+        /* ================== Global Styles ================== */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0; padding: 0;
+            background-color: var(--color-bg);
+            color: var(--color-text-sidebar);
+            transition: background-color 0.3s ease;
+        }
+        .dashboard-container { display: flex; min-height: 100vh; }
+
+        /* ================== Sidebar Styles ================== */
+        .sidebar { width: 300px; background-color: var(--color-sidebar-bg); padding: 30px 20px; box-sizing: border-box; border-right: 5px solid var(--color-sidebar-border); }
+        .logo-section { text-align: center; margin-bottom: 50px; }
+        .logo { width: 60px; height: 60px; margin-bottom: 10px; border-radius: 10px; }
+        .logo-section h1 { font-size: 1.2rem; font-weight: 600; margin: 0; color: var(--color-text-sidebar); }
+        .user-email { font-size: 0.9rem; color: var(--color-text-sidebar-user); margin-top: 5px; }
+        .navigation ul { list-style: none; padding: 0; }
+        .navigation li { margin: 20px 0; }
+        .navigation a { text-decoration: none; color: var(--color-text-sidebar); font-size: 1.1rem; padding: 10px 0; display: block; transition: color 0.2s; }
+        .navigation li.active a, .navigation a:hover { color: var(--color-nav-active); }
+        /* NEW: Style for standout home link */
+        .navigation li.home-link a {
+            background-color: rgba(135, 206, 235, 0.2); /* Light sky blue background */
+            border: 1px solid rgba(135, 206, 235, 0.4);
+            border-radius: 6px;
+            padding: 10px;
+            font-weight: 600;
+        }
+        .navigation li.home-link a:hover { color: #fff; background-color: rgba(135, 206, 235, 0.3); }
+        .navigation li.active a { font-weight: 700; }
+
+        /* ================== Main Content Styles ================== */
+        .main-content { flex-grow: 1; padding: 40px; background-color: var(--color-bg); }
+        .dashboard-card { background-color: var(--color-content-card-bg); border-radius: 20px; padding: 40px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); color: var(--color-text-primary-card); }
+        .dashboard-card h2 { font-size: 2rem; font-weight: 700; margin-top: 0; margin-bottom: 10px; }
+        .dashboard-card p { color: var(--color-text-secondary-card); margin-bottom: 30px; }
+
+        /* Search Form Styles */
+        .search-form { display: flex; gap: 15px; margin-bottom: 30px; }
+        .search-input { flex-grow: 1; padding: 12px 15px; border-radius: 8px; border: 1px solid var(--color-input-border); font-size: 1.2rem; background-color: var(--color-content-card-bg); color: var(--color-text-primary-card); }
+        .btn-search { background-color: #0056b3; color: white; padding: 12px 25px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
+        .btn-search:hover { background-color: #004494; }
+
+        /* Result Display Styles */
+        .result-container { display: none; /* Hidden by default */ }
+        .result-grid { display: grid; grid-template-columns: 150px 1fr; gap: 30px; align-items: center; }
+        .student-photo { width: 150px; height: 180px; border-radius: 10px; background-color: #e0e0e0; background-size: cover; background-position: center; flex-shrink: 0; }
+        .student-details-list { list-style: none; padding: 0; margin: 0; }
+        .student-details-list li { 
+            margin-bottom: 12px; 
+            font-size: 1rem; 
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .student-details-list li strong { display: inline-block; width: 150px; color: var(--color-text-secondary-card); }
+        /* New separator style to replace <hr> */
+        .student-details-list li.separator {
+            padding-top: 10px;
+            margin-top: 10px;
+            border-top: 1px solid var(--color-input-border);
+        }
+
+        .error-message { color: #ef4444; font-weight: 600; font-size: 1.2rem; }
+
+        /* Theme Switcher Toggle */
+        .theme-switcher { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; margin-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        .theme-switcher span { font-weight: 500; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 26px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #10b981; }
+        input:checked + .slider:before { transform: translateX(24px); }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo-section">
+                <a href="Landing Page.html" style="text-decoration: none; color: inherit;" class="confirm-navigation">
+                    <img src="logo.png" alt="LUAWMS Logo" class="logo"> 
+                    <h1>LUAWMS SMART STUDENTCARD (NEXT GEN)</h1>
+                </a>
+                <p class="user-email" id="miniAdminUserEmail">loading...</p>
+            </div>
+            
+            <nav class="navigation">
+                <ul>
+                    <li class="home-link"><a href="Landing Page.html" class="confirm-navigation">🏠 Home Page</a></li>
+                    <li><a href="Mini admin dashboard.html">Dashboard</a></li>
+                    <li class="active"><a href="#">Card Details</a></li>
+                    <li><a href="Mini admin settings.html">Settings</a></li>
+                    <li class="theme-switcher">
+                        <span>Dark Mode</span>
+                        <label class="switch">
+                            <input type="checkbox" id="darkModeToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </li>
+                    <li><a href="home.html" id="logoutLink">Logout</a></li> 
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-card">
+                <h2>Scan Card Details</h2>
+                <p>Scan the student's smart card or enter the Card Number below.</p>
+                
+                <form id="cardSearchForm" class="search-form">
+                    <input type="text" id="cardScannerInput" class="search-input" placeholder="Ready for RFID scan..." autofocus required>
+                    <button type="submit" class="btn-search">Search</button>
+                </form>
+
+                <div id="resultContainer" class="result-container">
+                    <!-- Search result will be populated here by JavaScript -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Dummy student data, similar to the main admin dashboard
+        const allStudents = [
+            { id: "101", studentId: "2K24-CS-01", name: "Aariz Khan", fname: "Imran Khan", dob: "2005-01-12", cnic: "45501-1111111-1", department: "Computer Science", hasCard: true, cardNumber: "C30001", photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", blood_group: "A+", contact: "0300-1234567", guardian_contact: "0333-7654321", mailing_address: "House 123, Street 4, Sector G-8, Islamabad", biometric_status: "enrolled", lastUpdated: "2023-10-26T10:00:00Z" },
+            { id: "103", studentId: "2K24-EE-01", name: "Kamran Butt", fname: "Aslam Butt", dob: "2004-11-05", cnic: "45501-1111111-3", department: "Electrical Engineering", hasCard: true, cardNumber: "C30002", photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", blood_group: "B+", contact: "0301-2345678", guardian_contact: "0345-8765432", mailing_address: "House 45, Block C, Model Town, Lahore", biometric_status: "enrolled", lastUpdated: "2023-10-26T14:15:00Z" },
+            { id: "104", studentId: "2K24-BBA-03", name: "Sana Mir", fname: "Mir Hussain", dob: "2005-02-18", cnic: "45501-1111111-4", department: "Business Administration", hasCard: true, cardNumber: "C30003", photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", blood_group: "AB-", contact: "0302-3456789", guardian_contact: "0312-9876543", mailing_address: "Apartment 5B, Askari IV, Karachi", biometric_status: "pending", lastUpdated: "2023-10-24T09:00:00Z" },
+            { id: "106", studentId: "2K23-CS-25", name: "Laiba Raheel", fname: "Raheel Ahmed", dob: "2003-07-14", cnic: "45501-2222222-1", department: "Computer Science", hasCard: true, cardNumber: "C30004", photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", blood_group: "O-", contact: "0303-4567890", guardian_contact: "0321-0987654", mailing_address: "House 78, Phase 6, DHA, Lahore", biometric_status: "enrolled", lastUpdated: "2023-10-26T11:00:00Z" },
+            { id: "107", studentId: "2K23-MS-05", name: "Farhan Saeed", fname: "Saeed Anwar", dob: "2003-09-01", cnic: "45501-2222222-2", department: "Marine Sciences", hasCard: true, cardNumber: "C30005", photo: null, blood_group: "B-", contact: "0304-5678901", guardian_contact: "0300-1122334", mailing_address: "Street 9, Near Port, Gwadar", biometric_status: "enrolled", lastUpdated: "2023-10-25T13:20:00Z" }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Personalize for Logged-in User ---
+            const loggedInAdminData = sessionStorage.getItem('loggedInMiniAdmin');
+            if (loggedInAdminData) {
+                const admin = JSON.parse(loggedInAdminData);
+                document.getElementById('miniAdminUserEmail').textContent = admin.email;
+            } else {
+                // If no one is logged in, redirect to login page
+                window.location.href = 'home.html';
+            }
+
+
+            // --- Theme Switcher Logic ---
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const body = document.body;
+
+            if (localStorage.getItem('miniAdminTheme') === 'dark') {
+                body.classList.add('dark-mode');
+                darkModeToggle.checked = true;
+            }
+
+            darkModeToggle.addEventListener('change', () => {
+                body.classList.toggle('dark-mode');
+                localStorage.setItem('miniAdminTheme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+            });
+
+            // --- Logout Confirmation ---
+            const logoutLink = document.getElementById('logoutLink');
+            if (logoutLink) {
+                logoutLink.addEventListener('click', function(event) {
+                    sessionStorage.removeItem('loggedInMiniAdmin'); // Clear session on logout
+                    event.preventDefault(); // Prevent the link from navigating immediately
+                    if (confirm('Are you sure you want to log out?')) {
+                        window.location.href = this.href; // Proceed to logout if confirmed
+                    }
+                });
+            }
+
+            // --- NEW: Confirmation before navigating to Landing Page ---
+            const homeLinks = document.querySelectorAll('.confirm-navigation');
+            homeLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    if (!confirm('Are you sure you want to leave this page and go to the landing page?')) {
+                        event.preventDefault();
+                    }
+                });
+            });
+
+            // --- Card Search Logic ---
+            const searchForm = document.getElementById('cardSearchForm');
+            const searchInput = document.getElementById('cardScannerInput');
+            const resultContainer = document.getElementById('resultContainer');
+
+            searchForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const query = searchInput.value.trim().toLowerCase();
+                
+                if (!query) return;
+
+                const foundStudent = allStudents.find(student => 
+                    student.cardNumber && student.cardNumber.toLowerCase() === query
+                );
+
+                displayResult(foundStudent);
+
+                // Clear input and re-focus for the next scan
+                searchInput.value = '';
+                searchInput.focus();
+            });
+
+            function displayResult(student) {
+                resultContainer.style.display = 'block';
+                
+                if (student) {
+                    const photoUrl = student.photo || 'https://placehold.co/400x500/EFEFEF/AAAAAA&text=No+Photo';
+                    resultContainer.innerHTML = `
+                        <div class="result-grid">
+                            <div class="student-photo" style="background-image: url('${photoUrl}')"></div>
+                            <div>
+                                <ul class="student-details-list">
+                                    <li><strong>Name:</strong> ${student.name}</li>
+                                    <li><strong>Father's Name:</strong> ${student.fname || 'N/A'}</li>
+                                    <li><strong>Student ID:</strong> ${student.studentId}</li>
+                                    <li><strong>Department:</strong> ${student.department}</li>
+                                    <li><strong>CNIC:</strong> ${student.cnic || 'N/A'}</li>
+                                    <li><strong>Date of Birth:</strong> ${student.dob || 'N/A'}</li>
+                                    <li><strong>Blood Group:</strong> ${student.blood_group || 'N/A'}</li>
+                                    <li class="separator"><strong>Card Number:</strong> ${student.cardNumber}</li>
+                                    <li><strong>Card Status:</strong> <span style="color: #10b981; font-weight: 600;">Active</span></li>
+                                    <li><strong>Biometric:</strong> ${student.biometric_status === 'enrolled' ? '<span style="color: #10b981;">Enrolled</span>' : '<span style="color: #f59e0b;">Pending</span>'}</li>
+                                    <li class="separator"><strong>Contact:</strong> ${student.contact || 'N/A'}</li>
+                                    <li><strong>Guardian Contact:</strong> ${student.guardian_contact || 'N/A'}</li>
+                                    <li><strong>Address:</strong> <span>${student.mailing_address || 'N/A'}</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultContainer.innerHTML = `
+                        <div class="error-message">
+                            ⚠️ No student found with the scanned card number.
+                        </div>
+                    `;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

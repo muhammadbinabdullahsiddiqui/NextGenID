@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Students List - Smart Student Card System</title>
+  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+  <div class="container">
+    <h1>📚 Students List</h1>
+    
+    <!-- Navigation -->
+    <nav style="margin-bottom: 30px;">
+      <button onclick="window.location.href='index.html'" class="btn-secondary">
+        ← Back to Main Page
+      </button>
+      <button onclick="window.location.href='index.html'" class="btn-primary" style="margin-left: 10px;">
+        Add New Student
+      </button>
+    </nav>
+
+    <!-- Students Display Section -->
+    <section id="studentsSection">
+      <h2>📋 All Registered Students</h2>
+      <div id="studentsList">
+        <div class="empty-state">
+          <div class="empty-state-icon">👥</div>
+          <div class="empty-state-text">No students registered yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section>
+      <h2>📊 Statistics</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" id="totalStudents">0</div>
+          <div class="stat-label">Total Students</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="studentsWithCards">0</div>
+          <div class="stat-label">With Smart Cards</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="studentsWithoutCards">0</div>
+          <div class="stat-label">Without Cards</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="totalCards">0</div>
+          <div class="stat-label">Assigned Cards</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actions Section -->
+    <section>
+      <h2>🔧 Actions</h2>
+      <div class="actions-grid">
+        <button onclick="exportStudents()" class="btn-secondary">
+          📤 Export Students Data
+        </button>
+        <button onclick="clearAllData()" class="btn-danger">
+          🗑️ Clear All Data
+        </button>
+        <button onclick="refreshData()" class="btn-primary">
+          🔄 Refresh Data
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Initialize students page
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.studentManager) {
+        window.studentManager.displayStudents();
+        updateStatistics();
+      } else {
+        // If coming from another page, initialize the manager
+        window.studentManager = new StudentManager();
+        window.studentManager.displayStudents();
+        updateStatistics();
+      }
+    });
+
+    // Update statistics
+    function updateStatistics() {
+      const students = window.studentManager.students;
+      const assignedCards = window.studentManager.assignedCards;
+      
+      const totalStudents = students.length;
+      const studentsWithCards = students.filter(s => s.has_card).length;
+      const studentsWithoutCards = totalStudents - studentsWithCards;
+      const totalCards = assignedCards.length;
+
+      document.getElementById('totalStudents').textContent = totalStudents;
+      document.getElementById('studentsWithCards').textContent = studentsWithCards;
+      document.getElementById('studentsWithoutCards').textContent = studentsWithoutCards;
+      document.getElementById('totalCards').textContent = totalCards;
+    }
+
+    // Export students data
+    function exportStudents() {
+      window.studentManager.exportStudents();
+    }
+
+    // Clear all data
+    function clearAllData() {
+      if (confirm('Are you sure you want to clear ALL data? This action cannot be undone!')) {
+        localStorage.removeItem('students');
+        localStorage.removeItem('assignedCards');
+        window.location.reload();
+      }
+    }
+
+    // Refresh data
+    function refreshData() {
+      window.studentManager.displayStudents();
+      updateStatistics();
+    }
+
+    // Override the displayStudents method to update statistics
+    const originalDisplayStudents = window.studentManager?.displayStudents;
+    if (originalDisplayStudents) {
+      window.studentManager.displayStudents = function() {
+        originalDisplayStudents.call(this);
+        updateStatistics();
+      };
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXTGEN ID CARD Display</title>
+    <!-- Load Tailwind CSS for modern layout and utility classes -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define Inter font globally */
+        :root {
+            font-family: 'Inter', sans-serif;
+        }
+
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact; /* For Chrome */
+                color-adjust: exact; /* Standard */
+            }
+            .no-print { display: none !important; }
+            @page {
+                size: A4;
+                margin: 0;
+            }
+            .main-container {
+                margin: 20mm auto; /* Center cards on the A4 page */
+            }
+        }
+
+        body {
+            background-color: #f3f4f6; /* bg-gray-100 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem;
+        }
+
+        /* Card Common Styles */
+        .card {
+            width: 400px;
+            height: 250px;
+            border-radius: 20px;
+            color: white;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        /* --- CARD FRONT STYLES --- */
+        .card-front {
+            background: radial-gradient(circle at 50% 50%, #7c3aed 0%, #4f46e5 25%, #4b0082 70%, #1e0033 100%);
+        }
+
+        /* --- CARD BACK STYLES --- */
+        .card-back {
+            background: #2f2d57;
+            display: grid;
+            grid-template-areas: "photo info" "instructions instructions" "emergency emergency" "footer footer";
+            grid-template-columns: 120px 1fr;
+            grid-template-rows: auto 1fr auto auto;
+            gap: 10px 15px;
+        }
+        .photo-placeholder {
+            grid-area: photo;
+            width: 90px;
+            height: 110px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 3px solid #7c3aed;
+            background-size: cover;
+            background-position: center;
+        }
+        .info-details { grid-area: info; font-size: 14px; align-self: center; line-height: 1.4; }
+        .info-details table { width: 100%; border-collapse: collapse; }
+        .info-details td:first-child { font-weight: bold; width: 80px; padding-right: 5px; white-space: nowrap; }
+        .info-details td:last-child { word-break: break-word; overflow-wrap: break-word; }
+        .instructions-section { grid-area: instructions; margin-top: 5px; }
+        .instructions-title { font-size: 12px; margin: 0 0 5px 0; text-transform: uppercase; font-weight: 800; }
+        .instructions-list { font-size: 10px; padding-left: 15px; margin: 0; }
+        .instructions-list li { margin-bottom: 3px; }
+        .emergency-contact { grid-area: emergency; text-align: center; background-color: rgba(255, 255, 255, 0.2); padding: 8px 15px; font-size: 12px; border-radius: 8px; margin-top: 10px; font-weight: 500; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); word-break: break-word; }
+        .emergency-contact strong { color: #ffcc00; }
+        .card-footer-back { grid-area: footer; display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px; }
+        .valid-date { font-size: 14px; font-weight: bold; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div class="print-controls no-print">
+        <button onclick="window.print()" class="px-5 py-2 text-sm bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition duration-150">Print Cards</button>
+    </div>
+
+    <!-- Main Container for Cards -->
+    <div class="main-container flex flex-col gap-8 mt-8">
+        <!-- CARD FRONT -->
+        <div class="card card-front">
+            <div class="flex items-center mb-6">
+                <div class="w-10 h-10 rounded-full mr-2.5 bg-white bg-contain bg-center" style="background-image: url('Lasbela_University_of_Agriculture,_Water_and_Marine_Sciences_logo.png');"></div>
+                <p class="text-xs font-medium leading-snug uppercase max-w-[80%]">LASBELA UNIVERSITY OF AGRICULTURE WATER AND MARINE SCIENCES, UTHAL BALOCHISTAN</p>
+            </div>
+            <div class="mt-12">
+                <h1 class="text-2xl font-black tracking-wider m-0 mb-1.5" id="front-name"></h1>
+                <p class="text-xl m-0 tracking-wider" id="front-reg-no"></p>
+            </div>
+            <p class="text-sm font-bold uppercase m-0 absolute bottom-5 left-5" id="front-program"></p>
+            <div class="absolute top-0 right-0 h-full w-10 bg-white/10 rounded-r-2xl">
+                <p class="absolute left-1/2 top-1/2 -rotate-90 -translate-x-1/2 -translate-y-1/2 origin-center text-base tracking-[4px] font-bold whitespace-nowrap uppercase text-white w-[250px] text-center">NEXTGEN ID CARD</p>
+            </div>
+            <div class="absolute bottom-5 right-5 text-right leading-none">
+                <div class="text-2xl font-black tracking-widest mb-1.5">8067</div>
+                <div class="text-[8px] leading-tight tracking-widest opacity-60 font-mono">
+                    &lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD BACK -->
+        <div class="card card-back">
+            <div class="photo-placeholder" id="student-photo"></div>
+            <div class="info-details">
+                <table>
+                    <tr><td>F/Name:</td><td id="back-father-name"></td></tr>
+                    <tr><td>Reg. No:</td><td id="back-reg-no"></td></tr>
+                    <tr><td>Faculty:</td><td id="back-faculty"></td></tr>
+                    <tr><td>Session:</td><td id="back-session"></td></tr>
+                    <tr><td>Program:</td><td id="back-program"></td></tr>
+                </table>
+            </div>
+            <div class="instructions-section">
+                <h3 class="instructions-title">INSTRUCTIONS</h3>
+                <ol class="instructions-list">
+                    <li>Students must keep this card during the classes and show on demand by administration.</li>
+                    <li>If the card is lost, please contact the issuing authority</li>
+                    <li>Rs. 500/- will be charged for issuance of a new card</li>
+                </ol>
+            </div>
+            <div class="emergency-contact">
+                In case of emergency please contact <strong>+92853-610246</strong>
+            </div>
+            <div class="card-footer-back">
+                <div class="valid-date" id="back-valid-upto"></div>
+                <div class="id-group text-right leading-none">
+                    <div class="text-2xl font-black tracking-widest mb-1.5">8067</div>
+                    <div class="text-[8px] leading-tight tracking-widest opacity-60 font-mono">
+                        &lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const studentData = localStorage.getItem('studentToPrint');
+            if (studentData) {
+                const student = JSON.parse(studentData);
+                
+                // Map student data to the new card's data structure
+                const cardData = {
+                    fullName: student.name || "N/A",
+                    fatherName: student.fname || "N/A",
+                    regNo: student.studentId || "N/A",
+                    faculty: "Engineering Sciences & Technology", // Default value
+                    session: "2021-2025", // Default value
+                    program: student.department || "N/A",
+                    validUpto: "12/27", // Default value
+                    photoURL: student.photo // Can be null
+                };
+
+                updateCard(cardData);
+            } else {
+                document.body.innerHTML = '<h1>No student data found. Please generate the card from the dashboard.</h1>';
+            }
+
+            function updateCard(data) {
+                // Front Side
+                document.getElementById('front-name').textContent = data.fullName.toUpperCase(); 
+                document.getElementById('front-reg-no').textContent = data.regNo;
+                document.getElementById('front-program').textContent = data.program.toUpperCase();
+
+                // Back Side
+                document.getElementById('back-father-name').textContent = data.fatherName;
+                document.getElementById('back-reg-no').textContent = data.regNo;
+                document.getElementById('back-faculty').textContent = data.faculty;
+                document.getElementById('back-session').textContent = data.session;
+                document.getElementById('back-program').textContent = data.program;
+                document.getElementById('back-valid-upto').innerHTML = `Valid Upto: <strong>${data.validUpto}</strong>`;
+
+                // Update photo
+                const photoEl = document.getElementById('student-photo');
+                if (data.photoURL) {
+                    photoEl.style.backgroundImage = `url('${data.photoURL}')`;
+                } else {
+                    // Keep the placeholder SVG if no photo is available
+                    photoEl.style.backgroundImage = `url('data:image/svg+xml;utf8,&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%234b0082"&gt;&lt;path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/&gt;&lt;/svg&gt;')`;
+                    photoEl.style.backgroundColor = '#e0e0e0';
+                    photoEl.style.backgroundSize = '80% 80%';
+                    photoEl.style.backgroundRepeat = 'no-repeat';
+                    photoEl.style.backgroundPosition = 'center bottom';
+                }
+            }
+
+            // Automatically trigger print dialog
+            window.print();
+        });
+    </script>
+
+</body>
+</html>

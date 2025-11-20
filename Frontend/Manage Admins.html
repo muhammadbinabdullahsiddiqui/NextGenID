@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Admins - NextGen ID</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Using the same styles as the dashboard for consistency */
+        :root {
+            --color-bg: #f4f7fa; /* Professional Light Gray */
+            --color-sidebar-bg: #0d2a58; /* Keep strong brand blue */
+            --color-content-card-bg: #ffffff;
+            --color-text-primary: #374151; /* Softer dark gray for text */
+            --color-text-secondary: #6b7280;
+            --color-metric-card-bg: #f9fafb;
+            --color-table-border: #e5e7eb;
+            --color-input-bg: #ffffff;
+            --color-input-border: #ddd;
+            --color-green-success: #10b981;
+            --color-red-danger: #ef4444;
+        }
+        body.dark-mode {
+            --color-bg: #111827;
+            --color-sidebar-bg: #1f2937;
+            --color-content-card-bg: #374151;
+            --color-text-primary: #f9fafb;
+            --color-text-secondary: #9ca3af;
+            --color-metric-card-bg: #4b5563;
+            --color-table-border: #4b5563;
+            --color-input-bg: #4b5563;
+            --color-input-border: #6b7280;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0; padding: 0;
+            background-color: var(--color-bg); 
+            display: flex; 
+            min-height: 100vh;
+            transition: background-color 0.3s ease;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: var(--color-sidebar-bg);
+            color: white;
+            padding: 20px;
+            flex-shrink: 0; 
+        }
+        .logo-section { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .app-logo { width: 60px; height: 60px; background-color: var(--color-content-card-bg); border-radius: 12px; display: inline-block; margin-bottom: 10px; background-size: cover; }
+        .app-name { font-size: 1.1rem; font-weight: 700; margin: 0; }
+        .user-email { font-size: 0.8rem; color: rgba(255, 255, 255, 0.7); }
+        .nav-link a { display: block; color: white; text-decoration: none; padding: 12px 10px; margin-bottom: 5px; border-radius: 6px; font-weight: 500; transition: background-color 0.3s; }
+        .nav-link a.active, .nav-link a:hover { background-color: rgba(255, 255, 255, 0.15); font-weight: 600; }
+        /* NEW: Style for standout home link */
+        .nav-link a.home-link {
+            background-color: rgba(59, 130, 246, 0.2); /* Light blue background */
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            font-weight: 600;
+        }
+        .nav-link a.home-link:hover {
+            background-color: rgba(59, 130, 246, 0.3); /* A bit brighter on hover */
+        }
+        .main-content { flex-grow: 1; background-color: var(--color-bg); padding: 40px; overflow-y: auto; }
+        .content-card { background-color: var(--color-content-card-bg); border-radius: 12px; padding: 30px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); }
+        .page-title { font-size: 2rem; font-weight: 700; color: var(--color-text-primary); margin-top: 0; margin-bottom: 5px; }
+        .main-content { min-width: 0; } /* Fix for flexbox overflow */
+
+        /* Table and Button Styles */
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
+        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        .confirm-modal-icon {
+            font-size: 3rem;
+            line-height: 1;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+        .btn-secondary { background-color: var(--color-text-secondary); color: white; }
+        .btn-primary { background-color: var(--color-sidebar-bg); color: white; }
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .admin-table th, .admin-table td { padding: 12px 15px; border-bottom: 1px solid var(--color-table-border); text-align: left; }
+        .admin-table th { background-color: var(--color-metric-card-bg); font-weight: 600; text-transform: uppercase; font-size: 0.8rem; }
+        .admin-table td { color: var(--color-text-secondary); }
+        body:not(.dark-mode) .admin-table tbody tr {
+            background-color: rgba(37, 99, 235, 0.04); /* Subtle blue tint */
+        }
+        .admin-table td:first-child { color: var(--color-text-primary); font-weight: 500; }
+        .role-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            background-color: rgba(107, 114, 128, 0.1);
+            color: #6b7280;
+            display: inline-block;
+        }
+        body.dark-mode .role-badge {
+            background-color: rgba(156, 163, 175, 0.2);
+            color: #d1d5db;
+        }
+        .action-buttons a {
+            color: var(--color-sidebar-bg);
+            text-decoration: none;
+            font-weight: 600;
+            margin-right: 15px;
+        }
+        .action-buttons a:hover { text-decoration: underline; }
+        .action-buttons a.delete { color: var(--color-red-danger); }
+        body.dark-mode .action-buttons a { color: #a5b4fc; }
+        body.dark-mode .action-buttons a.delete { color: #fca5a5; }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none; justify-content: center; align-items: center;
+            z-index: 1000; opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.show .modal-content {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal-overlay.show { display: flex; opacity: 1; }
+        .modal-content {
+            background-color: var(--color-content-card-bg);
+            padding: 30px; border-radius: 12px;
+            width: 90%; max-width: 450px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        .modal-close {
+            position: absolute; top: 15px; right: 15px;
+            font-size: 1.5rem; cursor: pointer; color: var(--color-text-secondary);
+        }
+        .modal-content .form-group { margin-bottom: 15px; }
+        .modal-content label {
+            display: block; font-size: 0.9rem; font-weight: 500;
+            margin-bottom: 5px; color: var(--color-text-secondary);
+        }
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--color-input-border);
+            font-size: 1rem;
+            box-sizing: border-box;
+            background-color: var(--color-input-bg);
+            color: var(--color-text-primary);
+        }
+        .modal-content input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 42, 88, 0.2);
+        }
+        body.dark-mode .modal-content input:focus {
+            box-shadow: 0 0 0 3px rgba(165, 180, 252, 0.3);
+        }
+        /* New: Password toggle styles */
+        .password-wrapper {
+            position: relative;
+        }
+        .toggle-password-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            user-select: none;
+            color: var(--color-text-secondary);
+        }
+        /* Theme Switcher Toggle */
+        .theme-switcher {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 10px;
+            margin-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .theme-switcher span { font-weight: 500; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .4s; border-radius: 26px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px;
+            left: 4px; bottom: 4px; background-color: white;
+            transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--color-green-success); }
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-section">
+            <a href="Landing Page.html" style="text-decoration: none; color: inherit;" class="confirm-navigation">
+                <div class="app-logo" id="sidebarLogo"></div>
+                <p class="app-name" id="sidebarAppName">LUAWMS SMART STUDENT CARD</p>
+            </a>
+            <p class="user-email">admin.lua@email.com</p>
+        </div>
+        
+        <nav>
+            <div class="nav-link"><a href="Landing Page.html" class="home-link confirm-navigation">🏠 Home Page</a></div>
+            <div class="nav-link"><a href="Main admin dashboard.html">Dashboard</a></div>
+            <div class="nav-link"><a href="Settings.html">Settings</a></div>
+            <div class="nav-link"><a href="#" class="active">Manage Admins</a></div>
+            <div class="nav-link"><a href="History.html">History</a></div>
+            <div class="nav-link"><a href="Add Form.html">Add Form</a></div>
+            <div class="theme-switcher">
+                <span>Dark Mode</span>
+                <label class="switch">
+                    <input type="checkbox" id="darkModeToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="nav-link"><a href="Main login page.html" id="logoutLink">Logout</a></div>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="content-card">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Manage Sub Admins</h1>
+                    <p style="color: var(--color-text-secondary); margin-top: 0;">Create and manage accounts for sub-administrators.</p>
+                </div>
+                <button id="addAdminBtn" class="btn btn-primary">Add New Admin</button>
+            </div>
+
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Email / Username</th>
+                            <th>Role</th>
+                            <th>Last Login</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- NEW: Custom Confirmation Modal -->
+    <div id="confirmNavModal" class="modal-overlay">
+        <div class="modal-content" style="text-align: center;">
+            <span class="confirm-modal-icon">⚠️</span>
+            <h2 style="margin-top: 0; font-size: 1.5rem;">Leave Page?</h2>
+            <p style="color: var(--color-text-secondary); margin-bottom: 25px; font-size: 1rem;">
+                Are you sure you want to leave this page and return to the landing page?
+            </p>
+            <div style="display: flex; justify-content: center; gap: 15px;">
+                <button id="confirmNavCancel" class="btn btn-secondary">Stay on Page</button>
+                <button id="confirmNavProceed" class="btn btn-danger">Yes, Leave</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add New Admin Modal -->
+    <div id="addAdminModal" class="modal-overlay">
+        <div class="modal-content">
+            <span id="closeAddAdminModalBtn" class="modal-close">&times;</span>
+            <h2 id="modalTitle" style="margin-top: 0; color: var(--color-text-primary);">Add New Sub-Admin</h2>
+            <form id="addAdminForm">
+                <input type="hidden" id="originalAdminEmail" value="">
+                <div class="form-group">
+                    <label for="adminEmail">Email / Username</label>
+                    <input type="email" id="adminEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="adminRole">Role</label>
+                    <input type="text" id="adminRole" placeholder="e.g., Library, Gate Security" required>
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="adminPassword" placeholder="Leave blank to keep unchanged (on edit)">
+                        <span id="togglePassword" class="toggle-password-icon">👁️</span>
+                    </div>
+                </div>
+                <button type="submit" id="modalSubmitBtn" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Create Admin Account</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Initialize Mini Admin Database (for demo) ---
+            function initializeAdmins() {
+                if (!localStorage.getItem('miniAdmins')) {
+                    const sampleAdmins = [
+                        { email: 'library.user@email.com', role: 'Library', password: 'password123', lastLogin: '2023-10-27 08:30 AM' },
+                        { email: 'gate.security@email.com', role: 'Gate Security', password: 'password123', lastLogin: '2023-10-27 09:00 AM' },
+                        { email: 'cs.clerk@email.com', role: 'CS Department', password: 'password123', lastLogin: '2023-10-26 02:10 PM' },
+                        { email: 'es.clerk@email.com', role: 'ES Department', password: 'password123', lastLogin: 'Not yet logged in' }
+                    ];
+                    localStorage.setItem('miniAdmins', JSON.stringify(sampleAdmins));
+                }
+            }
+            initializeAdmins();
+
+            // --- Logging Utility ---
+            function logActivity(action, target, details) {
+                const logKey = 'adminHistoryLogs';
+                let logs = JSON.parse(localStorage.getItem(logKey)) || [];
+                const newLog = {
+                    timestamp: new Date().toISOString(),
+                    admin: 'admin.lua@email.com', // Hardcoded admin for this demo
+                    action: action.toUpperCase(),
+                    target: target,
+                    details: details
+                };
+                logs.unshift(newLog); // Add new log to the beginning
+                localStorage.setItem(logKey, JSON.stringify(logs));
+            }
+
+
+            // --- Load Custom App Settings ---
+            const appName = localStorage.getItem('appName');
+            const appLogo = localStorage.getItem('appLogo');
+            if (appName) {
+                document.getElementById('sidebarAppName').textContent = appName;
+            }
+            if (appLogo) {
+                document.getElementById('sidebarLogo').style.backgroundImage = `url('${appLogo}')`;
+            }
+
+            // Apply dark mode if needed
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const body = document.body;
+
+            if (localStorage.getItem('theme') === 'dark') {
+                body.classList.add('dark-mode');
+                darkModeToggle.checked = true;
+            }
+
+            darkModeToggle.addEventListener('change', () => {
+                body.classList.toggle('dark-mode');
+                localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+            });
+
+
+            // --- Logout Confirmation ---
+            const logoutLink = document.getElementById('logoutLink');
+            if (logoutLink) {
+                logoutLink.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    logActivity('LOGOUT', 'System', 'Admin logged out.');
+                    if (confirm('Are you sure you want to log out?')) {
+                        window.location.href = this.href;
+                    }
+                });
+            }
+
+            // --- NEW: Custom Confirmation Modal for Navigation ---
+            const confirmNavModal = document.getElementById('confirmNavModal');
+            const confirmNavProceed = document.getElementById('confirmNavProceed');
+            const confirmNavCancel = document.getElementById('confirmNavCancel');
+            const homeLinks = document.querySelectorAll('.confirm-navigation');
+            let navigationUrl = ''; // Variable to store the URL to navigate to
+
+            homeLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    event.preventDefault(); // Prevent immediate navigation
+                    navigationUrl = this.href;
+                    confirmNavModal.classList.add('show'); // Show the modal
+                });
+            });
+
+            confirmNavCancel.addEventListener('click', () => {
+                confirmNavModal.classList.remove('show'); // Hide modal on cancel
+            });
+
+            confirmNavProceed.addEventListener('click', () => {
+                if (navigationUrl) {
+                    window.location.href = navigationUrl; // Proceed to the stored URL
+                }
+            });
+
+            // --- Add Admin Modal Logic ---
+            const addAdminBtn = document.getElementById('addAdminBtn');
+            const addAdminModal = document.getElementById('addAdminModal');
+            const closeAddAdminModalBtn = document.getElementById('closeAddAdminModalBtn');
+            const addAdminForm = document.getElementById('addAdminForm');
+            const adminTableBody = document.querySelector('.admin-table tbody');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalSubmitBtn = document.getElementById('modalSubmitBtn');
+            const adminEmailInput = document.getElementById('adminEmail');
+            const adminPasswordInput = document.getElementById('adminPassword');
+            const originalAdminEmailInput = document.getElementById('originalAdminEmail');
+            const togglePassword = document.getElementById('togglePassword');
+
+            // Show modal
+            addAdminBtn.addEventListener('click', () => {
+                addAdminForm.reset();
+                modalTitle.textContent = 'Add New Sub-Admin';
+                modalSubmitBtn.textContent = 'Create Admin Account';
+                adminEmailInput.readOnly = false;
+                adminPasswordInput.required = true;
+                adminPasswordInput.placeholder = 'Password is required';
+                originalAdminEmailInput.value = '';
+                
+                // Reset password visibility
+                adminPasswordInput.setAttribute('type', 'password');
+                togglePassword.textContent = '👁️';
+                addAdminModal.classList.add('show');
+            });
+
+            // Hide modal
+            function hideAddAdminModal() {
+                addAdminModal.classList.remove('show');
+                addAdminForm.reset();
+            }
+            closeAddAdminModalBtn.addEventListener('click', hideAddAdminModal);
+            addAdminModal.addEventListener('click', (event) => {
+                if (event.target === addAdminModal) {
+                    hideAddAdminModal();
+                }
+            });
+
+            // Handle password visibility toggle
+            togglePassword.addEventListener('click', function() {
+                const type = adminPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                adminPasswordInput.setAttribute('type', type);
+                
+                // Change icon
+                this.textContent = type === 'password' ? '👁️' : '🙈';
+            });
+
+            // Handle form submission
+            addAdminForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const email = adminEmailInput.value;
+                const role = document.getElementById('adminRole').value;
+                const password = adminPasswordInput.value;
+                const originalEmail = originalAdminEmailInput.value;
+
+                // Add to our "database" in localStorage
+                let admins = JSON.parse(localStorage.getItem('miniAdmins')) || [];
+
+                if (originalEmail) { // This is an edit
+                    // Check if the new email already exists (and it's not the original record)
+                    if (email !== originalEmail && admins.some(admin => admin.email === email)) {
+                        alert('An admin with this email already exists.');
+                        return;
+                    }
+
+                    const adminIndex = admins.findIndex(admin => admin.email === originalEmail);
+                    if (adminIndex > -1) {
+                        admins[adminIndex].email = email;
+                        admins[adminIndex].role = role;
+                        admins[adminIndex].password = password;
+                        logActivity('UPDATE', 'Sub Admin', `Updated details for admin '${email}'`);
+                    }
+                } else { // This is a new admin
+                    const newAdmin = {
+                        email: email,
+                        role: role,
+                        password: password,
+                        lastLogin: 'Not yet logged in'
+                    };
+                    // Check if admin already exists
+                    if (admins.some(admin => admin.email === email)) {
+                        alert('An admin with this email already exists.');
+                        return;
+                    }
+                    admins.push(newAdmin);
+                    logActivity('CREATE', 'Sub Admin', `Created new admin account for '${email}'`);
+                }
+
+                localStorage.setItem('miniAdmins', JSON.stringify(admins));
+
+                // Re-render the table and close modal
+                renderAdminTable();
+                hideAddAdminModal();
+            });
+
+            // Function to render the admin table from localStorage
+            function renderAdminTable() {
+                const admins = JSON.parse(localStorage.getItem('miniAdmins')) || [];
+                adminTableBody.innerHTML = ''; // Clear existing rows
+
+                if (admins.length === 0) {
+                    adminTableBody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px;">No sub-admins found.</td></tr>';
+                    return;
+                }
+
+                admins.forEach((admin, index) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${admin.email}</td>
+                        <td><span class="role-badge">${admin.role}</span></td>
+                        <td>${admin.lastLogin}</td>
+                        <td class="action-buttons">
+                            <a href="#" class="edit-btn" data-index="${index}">Edit</a>
+                            <a href="#" class="delete-btn" data-index="${index}">Delete</a>
+                        </td>
+                    `;
+                    adminTableBody.appendChild(row);
+                });
+            }
+
+            // --- Event Delegation for Edit/Delete Buttons ---
+            adminTableBody.addEventListener('click', function(event) {
+                const target = event.target;
+                let admins = JSON.parse(localStorage.getItem('miniAdmins')) || [];
+                const index = target.dataset.index;
+
+                // Handle Delete
+                if (target.classList.contains('delete-btn')) {
+                    event.preventDefault();
+                    const adminToDelete = admins[index];
+                    if (confirm(`Are you sure you want to delete the admin: ${adminToDelete.email}?`)) {                        logActivity('DELETE', 'Sub Admin', `Deleted admin account for '${adminToDelete.email}'`);
+                        admins.splice(index, 1);
+                        localStorage.setItem('miniAdmins', JSON.stringify(admins));
+                        renderAdminTable();
+                    }
+                }
+
+                // Handle Edit
+                if (target.classList.contains('edit-btn')) {
+                    event.preventDefault();
+                    const adminToEdit = admins[index];
+                    
+                    modalTitle.textContent = 'Edit Sub-Admin';
+                    modalSubmitBtn.textContent = 'Save Changes'; // Corrected button text
+                    
+                    originalAdminEmailInput.value = adminToEdit.email;
+                    adminEmailInput.value = adminToEdit.email;
+                    adminEmailInput.readOnly = false; // Allow changing the email
+                    document.getElementById('adminRole').value = adminToEdit.role;
+                    adminPasswordInput.value = adminToEdit.password; // Show current password
+                    adminPasswordInput.required = true; // Password is now required
+                    adminPasswordInput.placeholder = 'Enter a new password';
+
+                    // Reset password visibility on edit
+                    adminPasswordInput.setAttribute('type', 'password');
+                    togglePassword.textContent = '👁️';
+
+                    addAdminModal.classList.add('show');
+                }
+            });
+
+            // Initial render of the table on page load
+            renderAdminTable();
+
+        });
+    </script>
+</body>
+</html>

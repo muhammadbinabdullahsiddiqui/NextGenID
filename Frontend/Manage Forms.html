@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Forms - NextGen ID</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Using the same styles as the dashboard for consistency */
+        :root {
+            --color-bg: #f4f7fa;
+            --color-sidebar-bg: #0d2a58;
+            --color-content-card-bg: #ffffff;
+            --color-text-primary: #374151;
+            --color-text-secondary: #6b7280;
+            --color-metric-card-bg: #f9fafb;
+            --color-table-border: #e5e7eb;
+            --color-input-bg: #ffffff;
+            --color-input-border: #ddd;
+            --color-green-success: #10b981;
+            --color-red-danger: #ef4444;
+        }
+        body.dark-mode {
+            --color-bg: #111827;
+            --color-sidebar-bg: #1f2937;
+            --color-content-card-bg: #374151;
+            --color-text-primary: #f9fafb;
+            --color-text-secondary: #9ca3af;
+            --color-metric-card-bg: #4b5563;
+            --color-table-border: #4b5563;
+            --color-input-bg: #4b5563;
+            --color-input-border: #6b7280;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0; padding: 0;
+            background-color: var(--color-bg); 
+            display: flex; 
+            min-height: 100vh;
+            transition: background-color 0.3s ease;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: var(--color-sidebar-bg);
+            color: white;
+            padding: 20px;
+            flex-shrink: 0; 
+        }
+        .logo-section { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .app-logo { width: 60px; height: 60px; background-color: var(--color-content-card-bg); border-radius: 12px; display: inline-block; margin-bottom: 10px; background-size: cover; }
+        .app-name { font-size: 1.1rem; font-weight: 700; margin: 0; }
+        .user-email { font-size: 0.8rem; color: rgba(255, 255, 255, 0.7); }
+        .nav-link a { display: block; color: white; text-decoration: none; padding: 12px 10px; margin-bottom: 5px; border-radius: 6px; font-weight: 500; transition: background-color 0.3s; }
+        .nav-link a.active, .nav-link a:hover { background-color: rgba(255, 255, 255, 0.15); font-weight: 600; }
+        .main-content { flex-grow: 1; background-color: var(--color-bg); padding: 40px; overflow-y: auto; }
+        .content-card { background-color: var(--color-content-card-bg); border-radius: 12px; padding: 30px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); }
+        .page-title { font-size: 2rem; font-weight: 700; color: var(--color-text-primary); margin-top: 0; margin-bottom: 30px; border-bottom: 1px solid var(--color-table-border); padding-bottom: 20px; }
+
+        /* NEW: Main layout grid */
+        .manage-forms-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 40px;
+        }
+
+        /* UPDATED: Form & Table Styles */
+        .form-section {
+            grid-column: 1 / 2;
+            background-color: var(--color-metric-card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .form-section h2 {
+            font-size: 1.3rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--color-text-primary);
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 5px; color: var(--color-text-secondary); }
+        .form-group input {
+            width: 100%;
+            max-width: 500px;
+            padding: 10px;
+            border: 1px solid var(--color-input-border);
+            border-radius: 6px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            background-color: var(--color-input-bg);
+            color: var(--color-text-primary);
+        }
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
+        .btn-primary { background-color: var(--color-sidebar-bg); color: white; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+
+        .existing-forms-section {
+            grid-column: 2 / 3;
+        }
+
+        .forms-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 20px; }
+        .forms-table th, .forms-table td { padding: 12px 15px; border-bottom: 1px solid var(--color-table-border); text-align: left; }
+        .forms-table th { background-color: var(--color-metric-card-bg); font-weight: 600; text-transform: uppercase; font-size: 0.8rem; }
+        .forms-table td { color: var(--color-text-secondary); }
+        .forms-table tbody tr { transition: background-color 0.2s ease; }
+        .forms-table tbody tr:hover { background-color: rgba(13, 42, 88, 0.05); }
+        body.dark-mode .forms-table tbody tr:hover { background-color: rgba(255, 255, 255, 0.05); }
+
+        .forms-table td:first-child { color: var(--color-text-primary); font-weight: 500; }
+        
+        /* NEW: Action Button Styles */
+        .action-buttons { display: flex; gap: 10px; }
+        .btn-action {
+            background: none;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding: 6px 10px;
+            cursor: pointer;
+            font-size: 1.1rem; /* Icon size */
+            transition: all 0.2s;
+        }
+        .btn-view { color: var(--color-sidebar-bg); }
+        .btn-edit { color: #f59e0b; } /* Orange */
+        .btn-delete { color: var(--color-red-danger); }
+        
+        .btn-action:hover {
+            transform: scale(1.1);
+        }
+        body:not(.dark-mode) .btn-action:hover { background-color: #e5e7eb; }
+        body.dark-mode .btn-action:hover { background-color: #4b5563; }
+        body.dark-mode .btn-view { color: #a5b4fc; }
+        body.dark-mode .btn-edit { color: #fcd34d; }
+        body.dark-mode .btn-delete { color: #fca5a5; }
+
+        /* NEW: Sorting Styles for Table Header */
+        .forms-table th[data-column] {
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+        .forms-table th[data-column] .sort-icon {
+            display: inline-block;
+            width: 1em;
+            text-align: center;
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--color-text-secondary);
+            font-size: 0.9em;
+            opacity: 0.7;
+        }
+        .forms-table th.sorted.asc .sort-icon::after { content: '▲'; opacity: 1; }
+        .forms-table th.sorted.desc .sort-icon::after { content: '▼'; opacity: 1; }
+        .forms-table th[data-column]:hover { background-color: rgba(0,0,0,0.05); }
+        body.dark-mode .forms-table th[data-column]:hover { background-color: rgba(255,255,255,0.05); }
+
+        /* Search Bar Styles */
+        .page-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--color-table-border);
+        }
+        .pagination-info {
+            font-size: 0.9rem;
+            color: var(--color-text-secondary);
+        }
+        .pagination-buttons button {
+            background-color: var(--color-metric-card-bg);
+            border: 1px solid var(--color-table-border);
+            color: var(--color-text-primary);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 5px;
+            transition: background-color 0.2s;
+        }
+        .pagination-buttons button:hover:not(:disabled) { background-color: rgba(0,0,0,0.05); }
+        body.dark-mode .pagination-buttons button:hover:not(:disabled) { background-color: rgba(255,255,255,0.05); }
+        .pagination-buttons button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .search-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .search-section h2 {
+            margin: 0;
+            font-size: 1.3rem;
+            color: var(--color-text-primary);
+        }
+
+        /* Theme Switcher Toggle */
+        .theme-switcher {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 10px;
+            margin-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .theme-switcher span { font-weight: 500; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .4s; border-radius: 26px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px;
+            left: 4px; bottom: 4px; background-color: white;
+            transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--color-green-success); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* Responsive Adjustments */
+        @media (max-width: 1024px) {
+            .manage-forms-layout {
+                grid-template-columns: 1fr; /* Stack columns on smaller screens */
+            }
+            .form-section { margin-bottom: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-section">
+            <a href="Landing Page.html" style="text-decoration: none; color: inherit;">
+                <div class="app-logo" id="sidebarLogo"></div>
+                <p class="app-name" id="sidebarAppName">LUAWMS SMART STUDENT CARD</p>
+            </a>
+            <p class="user-email">admin.lua@email.com</p>
+        </div>
+        
+        <nav>
+            <div class="nav-link"><a href="Landing Page.html">🏠 Home Page</a></div>
+            <div class="nav-link"><a href="Main admin dashboard.html">Dashboard</a></div>
+            <div class="nav-link"><a href="Settings.html">Settings</a></div>
+            <div class="nav-link"><a href="Manage Admins.html">Manage Admins</a></div>
+            <div class="nav-link"><a href="History.html">History</a></div>
+            <div class="nav-link"><a href="#" class="active">Manage Forms</a></div>
+            <div class="theme-switcher">
+                <span>Dark Mode</span>
+                <label class="switch">
+                    <input type="checkbox" id="darkModeToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="nav-link"><a href="Main login page.html" id="logoutLink">Logout</a></div>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="content-card">
+            <h1 class="page-title">Manage Sub-Admin Forms</h1>
+
+            <div class="form-section">
+                <h2 id="formEditorTitle">Add New Form</h2>
+                <form id="manageForm">
+                    <input type="hidden" id="formId" value="">
+                    <div class="form-group">
+                        <label for="formName">Form Name</label>
+                        <input type="text" id="formName" placeholder="e.g., Library Entry Form" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="formPdf">Upload Form File (PDF, Word)</label>
+                        <input type="file" id="formPdf" accept=".pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="padding: 8px; background-color: var(--color-input-bg); color: var(--color-text-primary); border: 1px solid var(--color-input-border); border-radius: 6px; max-width: 500px; width: 100%; box-sizing: border-box;">
+                    </div>
+                    <button type="submit" id="submitFormBtn" class="btn btn-primary">Add Form</button>
+                    <button type="button" id="cancelFormEditBtn" class="btn btn-secondary" style="display: none;">Cancel Edit</button>
+                </form>
+            </div>
+
+            <div class="search-section">
+                <h2>Existing Forms</h2>
+                <div class="search-container" style="width: 35%;">
+                    <input type="text" id="formSearchInput" placeholder="Search forms by name..." style="width: 100%; padding: 10px 15px; border-radius: 6px; border: 1px solid var(--color-input-border); background-color: var(--color-input-bg); color: var(--color-text-primary); box-sizing: border-box;">
+                </div>
+            </div>
+
+
+            <div class="table-container">
+                <table class="forms-table">
+                    <thead>
+                        <tr>
+                            <th data-column="name">Form Name <span class="sort-icon"></span></th>
+                            <th data-column="fileName">File Name <span class="sort-icon"></span></th>
+                            <th data-column="lastModified">Last Modified <span class="sort-icon"></span></th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="formsTableBody">
+                        <!-- Forms will be rendered here by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- NEW: Pagination Controls -->
+            <div class="page-controls">
+                <div id="paginationInfo" class="pagination-info"></div>
+                <div id="paginationButtons" class="pagination-buttons"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const manageForm = document.getElementById('manageForm');
+            const formEditorTitle = document.getElementById('formEditorTitle');
+            const submitFormBtn = document.getElementById('submitFormBtn');
+            const cancelFormEditBtn = document.getElementById('cancelFormEditBtn');
+            const formIdInput = document.getElementById('formId');
+            const formNameInput = document.getElementById('formName');
+            const formPdfInput = document.getElementById('formPdf');
+            const formsTableBody = document.getElementById('formsTableBody');
+            const formSearchInput = document.getElementById('formSearchInput');
+            const formsStorageKey = 'dashboardForms';
+
+            // --- NEW: Sorting State ---
+            let currentSort = {
+                column: 'lastModified',
+                direction: 'desc'
+            };
+
+            // --- NEW: Pagination State ---
+            let currentPage = 1;
+            const rowsPerPage = 7; // You can adjust this number
+
+
+            // --- Load Custom App Settings & Theme ---
+            const appName = localStorage.getItem('appName');
+            const appLogo = localStorage.getItem('appLogo');
+            if (appName) document.getElementById('sidebarAppName').textContent = appName;
+            if (appLogo) document.getElementById('sidebarLogo').style.backgroundImage = `url('${appLogo}')`;
+
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const body = document.body;
+            if (localStorage.getItem('theme') === 'dark') {
+                body.classList.add('dark-mode');
+                darkModeToggle.checked = true;
+            }
+            darkModeToggle.addEventListener('change', () => {
+                body.classList.toggle('dark-mode');
+                localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+            });
+
+            // --- Core Functions ---
+            function getForms() { return JSON.parse(localStorage.getItem(formsStorageKey)) || []; }
+            function saveForms(forms) { localStorage.setItem(formsStorageKey, JSON.stringify(forms)); }
+
+            function logActivity(action, target, details) {
+                const logKey = 'adminHistoryLogs';
+                let logs = JSON.parse(localStorage.getItem(logKey)) || [];
+                const newLog = {
+                    timestamp: new Date().toISOString(),
+                    admin: 'admin.lua@email.com',
+                    action: action.toUpperCase(),
+                    target: target,
+                    details: details
+                };
+                logs.unshift(newLog);
+                localStorage.setItem(logKey, JSON.stringify(logs));
+            }
+
+            function resetFormsEditor() {
+                manageForm.reset();
+                formIdInput.value = '';
+                formEditorTitle.textContent = 'Add New Form';
+                submitFormBtn.textContent = 'Add Form';
+                cancelFormEditBtn.style.display = 'none';
+            }
+
+            function updateSortIcons() {
+                document.querySelectorAll('.forms-table th[data-column]').forEach(th => {
+                    th.classList.remove('sorted', 'asc', 'desc');
+                    if (th.dataset.column === currentSort.column) {
+                        th.classList.add('sorted', currentSort.direction);
+                    }
+                });
+            }
+
+            function sortForms(forms, column, direction) {
+                forms.sort((a, b) => {
+                    let valA = a[column] || '';
+                    let valB = b[column] || '';
+
+                    if (column === 'lastModified') {
+                        valA = new Date(valA || 0);
+                        valB = new Date(valB || 0);
+                    }
+
+                    if (valA < valB) return direction === 'asc' ? -1 : 1;
+                    if (valA > valB) return direction === 'asc' ? 1 : -1;
+                    return 0;
+                });
+            }
+
+            function renderPagination(totalRows) {
+                const paginationInfo = document.getElementById('paginationInfo');
+                const paginationButtons = document.getElementById('paginationButtons');
+                
+                paginationButtons.innerHTML = '';
+                if (totalRows <= rowsPerPage) {
+                    paginationInfo.textContent = `Showing ${totalRows} of ${totalRows} results`;
+                    return;
+                }
+
+                const totalPages = Math.ceil(totalRows / rowsPerPage);
+                const startRow = (currentPage - 1) * rowsPerPage + 1;
+                const endRow = Math.min(currentPage * rowsPerPage, totalRows);
+
+                paginationInfo.textContent = `Showing ${startRow}-${endRow} of ${totalRows} results`;
+
+                const prevBtn = document.createElement('button');
+                prevBtn.textContent = 'Previous';
+                prevBtn.disabled = currentPage === 1;
+                prevBtn.addEventListener('click', () => {
+                    if (currentPage > 1) {
+                        currentPage--;
+                        renderFormsTable();
+                    }
+                });
+
+                const nextBtn = document.createElement('button');
+                nextBtn.textContent = 'Next';
+                nextBtn.disabled = currentPage === totalPages;
+                nextBtn.addEventListener('click', () => {
+                    if (currentPage < totalPages) {
+                        currentPage++;
+                        renderFormsTable();
+                    }
+                });
+
+                paginationButtons.appendChild(prevBtn);
+                paginationButtons.appendChild(nextBtn);
+            }
+
+            function renderFormsTable() {
+                let forms = getForms();
+                const searchQuery = formSearchInput.value.trim().toLowerCase();
+
+                if (searchQuery) {
+                    currentPage = 1; // Reset to first page on new search
+                    forms = forms.filter(form => form.name.toLowerCase().includes(searchQuery));
+                }
+
+                // Sort the forms
+                sortForms(forms, currentSort.column, currentSort.direction);
+
+                formsTableBody.innerHTML = '';
+                const totalForms = forms.length;
+
+                // --- NEW: Paginate the data ---
+                const startIndex = (currentPage - 1) * rowsPerPage;
+                const endIndex = startIndex + rowsPerPage;
+                const paginatedForms = forms.slice(startIndex, endIndex);
+
+                if (totalForms === 0) {
+                    const message = searchQuery ? 'No forms match your search.' : 'No forms created yet.';
+                    formsTableBody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 20px; color: var(--color-text-secondary);">${message}</td></tr>`;
+                } else {
+                    paginatedForms.forEach(form => {
+                    const lastModifiedDate = form.lastModified 
+                        ? new Date(form.lastModified).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) 
+                        : 'N/A';
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${form.name}</td>
+                        <td>${form.fileName || 'N/A'}</td>
+                        <td>${lastModifiedDate}</td>
+                        <td class="action-buttons">
+                            <button class="btn-action btn-view" data-id="${form.id}" title="View Form">👁️</button>
+                            <button class="btn-action btn-edit" data-id="${form.id}" title="Edit Form">✏️</button>
+                            <button class="btn-action btn-delete" data-id="${form.id}" title="Delete Form">🗑️</button>
+                        </td>
+                    `;
+                    formsTableBody.appendChild(row);
+                    });
+                }
+
+                renderPagination(totalForms);
+                updateSortIcons();
+            }
+
+            // --- Event Listeners ---
+            formSearchInput.addEventListener('input', () => {
+                // Re-render the table every time the user types in the search bar
+                renderFormsTable();
+            });
+
+            document.querySelector('.forms-table thead').addEventListener('click', (event) => {
+                const th = event.target.closest('th');
+                if (!th || !th.dataset.column) return;
+
+                const column = th.dataset.column;
+                if (currentSort.column === column) {
+                    currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+                } else {
+                    currentSort.column = column;
+                    currentSort.direction = 'asc';
+                }
+                currentPage = 1; // Reset to first page on sort
+                renderFormsTable();
+            });
+
+            manageForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const id = formIdInput.value;
+                const name = formNameInput.value.trim();
+                const pdfFile = formPdfInput.files[0];
+
+                if (!name) { alert('Please enter a Form Name.'); return; }
+
+                const saveFormAction = (fileDataUrl, fileName) => {
+                    let forms = getForms();
+                    const now = new Date().toISOString(); // Get current timestamp
+
+                    if (id) { // Editing
+                        const formIndex = forms.findIndex(f => f.id == id);
+                        if (formIndex > -1) {
+                            forms[formIndex].name = name;
+                            forms[formIndex].lastModified = now; // Update timestamp
+                            if (fileDataUrl && fileName) {
+                                forms[formIndex].url = fileDataUrl;
+                                forms[formIndex].fileName = fileName;
+                            }
+                            logActivity('UPDATE', 'Form', `Updated form '${name}'`);
+                        }
+                    } else { // Adding new
+                        forms.push({ id: Date.now(), name, url: fileDataUrl, type: 'pdf', fileName, lastModified: now });
+                        logActivity('CREATE', 'Form', `Created new form '${name}'`);
+                    }
+                    saveForms(forms);
+                    renderFormsTable();
+                    resetFormsEditor();
+                };
+
+                if (pdfFile) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => saveFormAction(e.target.result, pdfFile.name);
+                    reader.readAsDataURL(pdfFile);
+                } else if (id) { // Editing without changing the file
+                    saveFormAction(null, null);
+                } else {
+                    alert('Please upload a file to create a new form.');
+                }
+            });
+
+            formsTableBody.addEventListener('click', (event) => {
+                const target = event.target;
+                const id = target.dataset.id;
+                if (!id) return;
+
+                const forms = getForms();
+                const form = forms.find(f => f.id == id);
+
+                if (target.classList.contains('btn-view')) {
+                    event.preventDefault();
+                    if (form && form.url) {
+                        window.open(form.url, '_blank');
+                        logActivity('VIEW', 'Form', `Viewed form '${form.name}'`);
+                    } else {
+                        alert('No file available to view for this form.');
+                    }
+                } else if (target.classList.contains('btn-edit')) {
+                    event.preventDefault();
+                    if (form) {
+                        formIdInput.value = form.id;
+                        formNameInput.value = form.name;
+                        formEditorTitle.textContent = 'Edit Form';
+                        submitFormBtn.textContent = 'Save Changes';
+                        cancelFormEditBtn.style.display = 'inline-block';
+                        window.scrollTo(0, 0);
+                    }
+                } else if (target.classList.contains('btn-delete')) {
+                    event.preventDefault();
+                    if (confirm('Are you sure you want to delete this form?')) {
+                        if (form) logActivity('DELETE', 'Form', `Deleted form '${form.name}'`);
+                        const updatedForms = forms.filter(f => f.id != id);
+                        saveForms(updatedForms);
+                        renderFormsTable();
+                    }
+                }
+            });
+
+            cancelFormEditBtn.addEventListener('click', resetFormsEditor);
+
+            document.getElementById('logoutLink').addEventListener('click', function(event) {
+                event.preventDefault();
+                if (confirm('Are you sure you want to log out?')) {
+                    logActivity('LOGOUT', 'System', 'Admin logged out.');
+                    window.location.href = this.href;
+                }
+            });
+
+            // --- Initial Load ---
+            renderFormsTable();
+        });
+    </script>
+</body>
+</html>

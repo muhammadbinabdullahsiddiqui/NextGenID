@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Student Card System</title>
+  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+  <div class="container">
+    <h1>🎓 Smart Student Card System</h1>
+
+    <!-- Admin Login Button -->
+    <div style="text-align: right; padding: 0 30px 20px; border-bottom: 1px solid #eee;">
+      <button onclick="window.location.href='../tempete/home.html'" class="btn-primary" style="background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);">
+        Admin Login
+      </button>
+    </div>
+
+    <!-- Student Form -->
+    <section>
+      <h2>Add Student</h2>
+      <form id="studentForm">
+        <div class="input-group">
+          <input type="text" id="studentName" placeholder="Full Name" required>
+          <input type="text" id="studentRoll" placeholder="Roll Number" required>
+        </div>
+        <div class="input-group">
+          <input type="email" id="studentEmail" placeholder="Email Address" required>
+          <input type="tel" id="studentPhone" placeholder="Phone Number" required>
+        </div>
+        <div class="input-group">
+          <input type="text" id="studentDept" placeholder="Department Name" required>
+        </div>
+        <button type="submit">Add Student</button>
+      </form>
+      <div id="studentResult"></div>
+    </section>
+
+
+    <!-- Smart Card Form -->
+    <section>
+      <h2>💳 Assign Smart Card</h2>
+      <form id="cardForm">
+        <div class="input-group">
+          <input type="text" id="RFID" placeholder="RFID Number" required>
+          <input type="password" id="PIN" placeholder="PIN Code" required>
+        </div>
+        <select id="studentSelect" required>
+          <option value="">Select a student...</option>
+        </select>
+        <button type="submit">Assign Card</button>
+      </form>
+      <div id="cardResult"></div>
+    </section>
+
+    <!-- Verify Card -->
+    <section>
+      <h2>🔐 Verify Smart Card</h2>
+      <form id="verifyForm">
+        <div class="input-group">
+          <input type="text" id="verifyRFID" placeholder="RFID Number" required>
+          <input type="password" id="verifyPIN" placeholder="PIN Code" required>
+        </div>
+        <button type="submit">Verify Card</button>
+      </form>
+      <div id="verifyResult"></div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <div style="text-align: center; padding: 20px; border-top: 1px solid #eee;">
+      <button onclick="window.location.href='students.html'" class="btn-secondary" style="font-size: 0.9rem; padding: 8px 16px;">
+        📋 View Students
+      </button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

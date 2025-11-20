@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check Card Details - NextGen ID</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Shared Styles (same as form1.html) */
+        :root {
+            --color-lua-blue: #0d2a58;
+            --color-background-blue: #23507e;
+            --color-card-white: #ffffff;
+            --color-text-dark: #1f1f1f;
+            --color-dark-green: #5a752b; 
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--color-background-blue); 
+            display: flex;
+            min-height: 100vh;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .main-card {
+            background-color: var(--color-card-white);
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+        .main-card h2 {
+            color: var(--color-lua-blue);
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        .search-field-group {
+            margin: 30px 0;
+        }
+        .search-field-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .search-field-group input:focus {
+            outline: none;
+            border-color: var(--color-dark-green);
+        }
+        .action-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: var(--color-dark-green);
+            color: white;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color 0.2s;
+            margin: 0 10px;
+        }
+        .action-button:hover { background-color: #4a601f; }
+        .back-button { background-color: var(--color-lua-blue); }
+        .back-button:hover { background-color: #173d63; }
+    </style>
+</head>
+<body>
+
+    <div class="main-card">
+        <h2>Check Student Card Details</h2>
+        <p>Enter Student ID or Card Number to retrieve full details.</p>
+        
+        <div class="search-field-group">
+            <input type="text" placeholder="Enter Student ID (e.g., 2K21-CS-17) or Card Number (C10001)" required>
+        </div>
+        
+        <a href="#" class="action-button">🔍 Search Details</a>
+        <a href="Main admin dashboard.html" class="action-button back-button">⬅️ Back to Dashboard</a>
+    </div>
+
+</body>
+</html>

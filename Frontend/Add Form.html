@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Forms - NextGen ID</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Using the same styles as the dashboard for consistency */
+        :root {
+            --color-bg: #f4f7fa; /* Professional Light Gray */
+            --color-sidebar-bg: #0d2a58; /* Keep strong brand blue */
+            --color-content-card-bg: #ffffff;
+            --color-text-primary: #374151; /* Softer dark gray for text */
+            --color-text-secondary: #6b7280;
+            --color-metric-card-bg: #f9fafb;
+            --color-table-border: #e5e7eb;
+            --color-input-bg: #ffffff;
+            --color-input-border: #ddd;
+            --color-green-success: #10b981;
+            --color-red-danger: #ef4444;
+        }
+        body.dark-mode {
+            --color-bg: #111827;
+            --color-sidebar-bg: #1f2937;
+            --color-content-card-bg: #374151;
+            --color-text-primary: #f9fafb;
+            --color-text-secondary: #9ca3af;
+            --color-metric-card-bg: #4b5563;
+            --color-table-border: #4b5563;
+            --color-input-bg: #4b5563;
+            --color-input-border: #6b7280;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0; padding: 0;
+            background-color: var(--color-bg); 
+            display: flex; 
+            min-height: 100vh;
+            transition: background-color 0.3s ease;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: var(--color-sidebar-bg);
+            color: white;
+            padding: 20px;
+            flex-shrink: 0; 
+        }
+        .logo-section { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .app-logo { width: 60px; height: 60px; background-color: var(--color-content-card-bg); border-radius: 12px; display: inline-block; margin-bottom: 10px; background-size: cover; }
+        .app-name { font-size: 1.1rem; font-weight: 700; margin: 0; }
+        .user-email { font-size: 0.8rem; color: rgba(255, 255, 255, 0.7); }
+        .nav-link a { display: block; color: white; text-decoration: none; padding: 12px 10px; margin-bottom: 5px; border-radius: 6px; font-weight: 500; transition: background-color 0.3s; }
+        .nav-link a.active, .nav-link a:hover { background-color: rgba(255, 255, 255, 0.15); font-weight: 600; }
+        /* NEW: Style for standout home link */
+        .nav-link a.home-link {
+            background-color: rgba(59, 130, 246, 0.2); /* Light blue background */
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            font-weight: 600;
+        }
+        .nav-link a.home-link:hover {
+            background-color: rgba(59, 130, 246, 0.3); /* A bit brighter on hover */
+        }
+        .main-content { flex-grow: 1; background-color: var(--color-bg); padding: 40px; overflow-y: auto; }
+        .content-card { background-color: var(--color-content-card-bg); border-radius: 12px; padding: 30px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); }
+        .page-title { font-size: 2rem; font-weight: 700; color: var(--color-text-primary); margin-top: 0; margin-bottom: 25px; }
+
+        /* Form & Table Styles */
+        .form-section {
+            background-color: var(--color-metric-card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .form-section h2 {
+            font-size: 1.3rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--color-text-primary);
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 5px; color: var(--color-text-secondary); }
+        .form-group input {
+            width: 100%;
+            max-width: 500px;
+            padding: 10px;
+            border: 1px solid var(--color-input-border);
+            border-radius: 6px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            background-color: var(--color-input-bg);
+            color: var(--color-text-primary);
+        }
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
+        .btn-primary { background-color: var(--color-sidebar-bg); color: white; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+
+        .forms-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 20px; }
+        .forms-table th, .forms-table td { padding: 12px 15px; border-bottom: 1px solid var(--color-table-border); text-align: left; }
+        .forms-table th { background-color: var(--color-metric-card-bg); font-weight: 600; text-transform: uppercase; font-size: 0.8rem; }
+        .forms-table td { color: var(--color-text-secondary); }
+        body:not(.dark-mode) .forms-table tbody tr:nth-child(even) {
+            background-color: rgba(37, 99, 235, 0.04); /* Subtle blue tint */
+        }
+        .forms-table td:first-child { color: var(--color-text-primary); font-weight: 500; }
+        .action-buttons a { color: var(--color-sidebar-bg); text-decoration: none; font-weight: 600; margin-right: 15px; }
+        .action-buttons a:hover { text-decoration: underline; }
+        .action-buttons a.delete { color: var(--color-red-danger); }
+        body.dark-mode .action-buttons a { color: #a5b4fc; }
+        body.dark-mode .action-buttons a.delete { color: #fca5a5; }
+
+        /* Theme Switcher Toggle */
+        .theme-switcher {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 10px;
+            margin-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .theme-switcher span { font-weight: 500; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .4s; border-radius: 26px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px;
+            left: 4px; bottom: 4px; background-color: white;
+            transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--color-green-success); }
+        input:checked + .slider:before { transform: translateX(24px); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-section">
+            <a href="Landing Page.html" style="text-decoration: none; color: inherit;" class="confirm-navigation">
+                <div class="app-logo" id="sidebarLogo"></div>
+                <p class="app-name" id="sidebarAppName">LUAWMS SMART STUDENT CARD</p>
+            </a>
+            <p class="user-email">admin.lua@email.com</p>
+        </div>
+        
+        <nav>
+            <div class="nav-link"><a href="Landing Page.html" class="home-link confirm-navigation">🏠 Home Page</a></div>
+            <div class="nav-link"><a href="Main admin dashboard.html">Dashboard</a></div>
+            <div class="nav-link"><a href="Settings.html">Settings</a></div>
+            <div class="nav-link"><a href="Manage Admins.html">Manage Admins</a></div>
+            <div class="nav-link"><a href="History.html">History</a></div>
+            <div class="theme-switcher">
+                <span>Dark Mode</span>
+                <label class="switch">
+                    <input type="checkbox" id="darkModeToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="nav-link"><a href="Main login page.html" id="logoutLink">Logout</a></div>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="content-card">
+            <h1 class="page-title">Manage Sub-Admin Forms</h1>
+
+            <div class="form-section">
+                <h2 id="formTitle">Add New Form</h2>
+                <form id="manageForm">
+                    <input type="hidden" id="formId" value="">
+                    <div class="form-group">
+                        <label for="formName">Form Name</label>
+                        <input type="text" id="formName" placeholder="e.g., Library Entry Form" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="formPdf">Upload Form File (PDF, Word)</label>
+                        <input type="file" id="formPdf" accept=".pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="padding: 8px; background-color: var(--color-input-bg); color: var(--color-text-primary); border: 1px solid var(--color-input-border); border-radius: 6px; max-width: 500px; width: 100%; box-sizing: border-box;">
+                    </div>
+                    <button type="submit" id="submitBtn" class="btn btn-primary">Add Form</button>
+                    <button type="button" id="cancelBtn" class="btn btn-secondary" style="display: none;">Cancel Edit</button>
+                </form>
+            </div>
+
+            <h2>Existing Forms</h2>
+            <div class="table-container">
+                <table class="forms-table">
+                    <thead>
+                        <tr>
+                            <th>Form Name</th>
+                            <th>Target URL</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Forms will be rendered here by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Initialize ---
+            const manageForm = document.getElementById('manageForm');
+            const formTitle = document.getElementById('formTitle');
+            const submitBtn = document.getElementById('submitBtn');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const formIdInput = document.getElementById('formId');
+            const formNameInput = document.getElementById('formName');
+            const formPdfInput = document.getElementById('formPdf');
+            const formsTableBody = document.querySelector('.forms-table tbody');
+            const storageKey = 'dashboardForms';
+
+            // --- Load Custom App Settings ---
+            const appName = localStorage.getItem('appName');
+            const appLogo = localStorage.getItem('appLogo');
+            if (appName) {
+                document.getElementById('sidebarAppName').textContent = appName;
+            }
+            if (appLogo) {
+                document.getElementById('sidebarLogo').style.backgroundImage = `url('${appLogo}')`;
+            }
+
+            // Apply dark mode if needed
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const body = document.body;
+
+            if (localStorage.getItem('theme') === 'dark') {
+                body.classList.add('dark-mode');
+                darkModeToggle.checked = true;
+            }
+
+            darkModeToggle.addEventListener('change', () => {
+                body.classList.toggle('dark-mode');
+                localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+            });
+
+            // --- Functions ---
+            function getForms() {
+                return JSON.parse(localStorage.getItem(storageKey)) || [];
+            }
+
+            function saveForms(forms) {
+                localStorage.setItem(storageKey, JSON.stringify(forms));
+            }
+
+            function logActivity(action, target, details) {
+                const logKey = 'adminHistoryLogs';
+                // Get existing logs, or initialize with the sample logs from History.html if none exist
+                let logs = JSON.parse(localStorage.getItem(logKey));
+                if (logs === null) {
+                    logs = []; // Start fresh if no logs exist
+                }
+                const newLog = {
+                    timestamp: new Date().toISOString(),
+                    admin: 'admin.lua@email.com', // Hardcoded admin for this demo
+                    action: action.toUpperCase(),
+                    target: target,
+                    details: details
+                };
+                logs.unshift(newLog); // Add new log to the beginning
+                localStorage.setItem(logKey, JSON.stringify(logs));
+            }
+
+            function logActivity(action, target, details) {
+                const logKey = 'adminHistoryLogs';
+                // Get existing logs, or initialize with the sample logs from History.html if none exist
+                let logs = JSON.parse(localStorage.getItem(logKey));
+                if (logs === null) {
+                    logs = []; // Start fresh if no logs exist
+                }
+                const newLog = {
+                    timestamp: new Date().toISOString(),
+                    admin: 'admin.lua@email.com', // Hardcoded admin for this demo
+                    action: action.toUpperCase(),
+                    target: target,
+                    details: details
+                };
+                logs.unshift(newLog); // Add new log to the beginning
+                localStorage.setItem(logKey, JSON.stringify(logs));
+            }
+
+            function resetForm() {
+                manageForm.reset();
+                formIdInput.value = '';
+                formTitle.textContent = 'Add New Form';
+                submitBtn.textContent = 'Add Form';
+                cancelBtn.style.display = 'none';
+            }
+
+            // --- Event Listeners ---
+            manageForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const id = formIdInput.value;
+                let name = formNameInput.value.trim();
+                let pdfFile = formPdfInput.files[0];
+
+                if (!name) {
+                    alert('Please enter a Form Name.');
+                    return;
+                }
+
+                // If a PDF is uploaded, process it
+                if (pdfFile || id) { // A file is present OR we are editing
+                    // Auto-generate a display URL from the file name
+                    if (pdfFile) { // If a new file is uploaded (for new or edit)
+                        const fileName = pdfFile.name;
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            const fileDataUrl = event.target.result;
+                            saveForm(id, name, fileDataUrl, 'pdf', fileName); // Pass all arguments
+                        };
+                        reader.readAsDataURL(pdfFile); // Start reading the file
+                    } else { // Editing without changing the file
+                        saveForm(id, name, null, 'pdf', null);
+                    }
+                } else {
+                    // If no file is uploaded for a NEW form
+                    alert('Please upload a file to create a new form.');
+                    return;
+                }
+            });
+
+            function saveForm(id, name, url, type) {
+                let forms = getForms();
+                // The actual data to be saved (data: URL for files, or regular URL for links)
+                const functionalUrl = url;
+                const fileName = arguments.length > 4 ? arguments[4] : null;
+
+                if (id) { // Editing existing form
+                    const formIndex = forms.findIndex(f => f.id == id);
+                    if (formIndex > -1) {
+                        forms[formIndex].name = name;
+                        // Only update file data if a new file was actually uploaded
+                        if (functionalUrl && fileName) {
+                            forms[formIndex].url = functionalUrl;
+                            forms[formIndex].fileName = fileName;
+                        }
+                        logActivity('UPDATE', 'Form', `Updated form '${name}'`);
+                    }
+                } else { // Adding new form
+                    const newForm = {
+                        id: Date.now(),
+                        name: name,
+                        url: functionalUrl, // This is the file's data URL
+                        type: type,
+                        fileName: fileName // Store the file name
+                    };
+                    forms.push(newForm);
+                    logActivity('CREATE', 'Form', `Created new form '${name}'`);
+                }
+                saveForms(forms);
+                renderForms();
+                resetForm();
+            }
+            
+            function renderForms() {
+                const forms = getForms();
+                formsTableBody.innerHTML = '';
+
+                if (forms.length === 0) {
+                    formsTableBody.innerHTML = '<tr><td colspan="3" style="text-align: center; padding: 20px;">No forms created yet.</td></tr>';
+                    return;
+                }
+
+                forms.forEach(form => {
+                    const row = document.createElement('tr');
+                    // NEW: If it's a file, create a display name. Otherwise, show the URL.
+                    const displayUrl = form.fileName ? `[File: ${form.fileName}]` : '[Uploaded File]';
+                    row.innerHTML = `
+                        <td>${form.name}</td>
+                        <td>${displayUrl}</td>
+                        <td class="action-buttons">
+                            <a href="#" class="edit-btn" data-id="${form.id}">Edit</a>
+                            <a href="#" class="delete-btn" data-id="${form.id}">Delete</a>
+                        </td>
+                    `;
+                    formsTableBody.appendChild(row);
+                });
+            }
+
+            formsTableBody.addEventListener('click', (event) => {
+                const target = event.target;
+                const id = target.dataset.id;
+
+                // Handle Delete
+                if (target.classList.contains('delete-btn')) {
+                    event.preventDefault();
+                    if (confirm('Are you sure you want to delete this form?')) {
+                        let forms = getForms();
+                        const formToDelete = forms.find(f => f.id == id);
+                        if (formToDelete) logActivity('DELETE', 'Form', `Deleted form '${formToDelete.name}'`);
+                        forms = forms.filter(f => f.id != id); // Perform deletion after logging
+                        saveForms(forms);
+                        renderForms();
+                    }
+                }
+
+                // Handle Edit
+                if (target.classList.contains('edit-btn')) {
+                    event.preventDefault();
+                    const forms = getForms();
+                    const formToEdit = forms.find(f => f.id == id);
+                    if (formToEdit) {
+                        formIdInput.value = formToEdit.id;
+                        formNameInput.value = formToEdit.name;
+                        formPdfInput.value = ''; // Clear file input on edit
+
+                        formTitle.textContent = 'Edit Form';
+                        submitBtn.textContent = 'Save Changes';
+                        cancelBtn.style.display = 'inline-block';
+                        window.scrollTo(0, 0); // Scroll to top to see the form
+                    }
+                }
+            });
+
+            cancelBtn.addEventListener('click', resetForm);
+
+            // --- Logout Confirmation ---
+            const logoutLink = document.getElementById('logoutLink');
+            if (logoutLink) {
+                logoutLink.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    logActivity('LOGOUT', 'System', 'Admin logged out.');
+                    if (confirm('Are you sure you want to log out?')) {
+                        window.location.href = this.href;
+                    }
+                });
+            }
+
+            // --- NEW: Confirmation before navigating to Landing Page ---
+            const homeLinks = document.querySelectorAll('.confirm-navigation');
+            homeLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    if (!confirm('Are you sure you want to leave this page and go to the landing page?')) {
+                        event.preventDefault();
+                    }
+                });
+            }
+
+            // --- Initial Load ---
+            renderForms();
+        });
+    </script>
+</body>
+</html>

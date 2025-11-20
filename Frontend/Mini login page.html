@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Login</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ================== Global Styles ================== */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* background-color: #0d2a58; */ /* Purana background color comment kar diya hai */
+            background-image: url('background.jpg'); /* Yahan aapki image ka naam hai */
+            background-size: cover; /* Image ko poori screen par fit karega */
+            background-position: center; /* Image ko center mein rakhega */
+            background-repeat: no-repeat; /* Image repeat nahi hogi */
+            background-color: #0d2a58; /* Gehra neela rang */
+            overflow: hidden; 
+            position: relative;
+        }
+
+        /* ================== Dynamic Background (Aakritiyan) ================== */
+        .background-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            filter: blur(5px); 
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            opacity: 0.8;
+            mix-blend-mode: soft-light;
+        }
+
+        /* Shapes ki positioning aur styling */
+        .shape:nth-child(1) { top: 10%; left: 10%; width: 100px; height: 100px; background: #008cff; border-radius: 20px; transform: rotate(45deg); }
+        .shape:nth-child(2) { bottom: 5%; right: 15%; width: 150px; height: 150px; background: #3c00ff; }
+        .shape:nth-child(3) { top: 50%; left: 5%; width: 50px; height: 50px; background: #00e0ff; border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+        .shape:nth-child(4) { bottom: 30%; left: 20%; width: 200px; height: 10px; background: #4050ff; border-radius: 5px; transform: rotate(-20deg); }
+        .shape:nth-child(5) { top: 20%; right: 20%; width: 80px; height: 80px; background: #0077ff; }
+        .shape:nth-child(6) { bottom: 10%; left: 40%; width: 120px; height: 120px; background: #2a00ff; border-radius: 30%; }
+
+
+        /* ================== Login Card (Glassmorphism) ================== */
+        .login-card-container {
+            /* Glassmorphism effect ke liye */
+            position: relative;
+            z-index: 10;
+            padding: 30px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px); 
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .login-card {
+            width: 350px;
+            padding: 40px;
+            text-align: center;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.9); 
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            color: #333;
+        }
+
+        .logo-placeholder {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #0d2a58;
+            margin-bottom: 20px;
+        }
+
+        .login-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        /* ================== Form Styles ================== */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        /* Forgot Password Link */
+        .forgot-password {
+            text-align: right;
+            margin-bottom: 25px;
+        }
+
+        .forgot-password a {
+            color: #007bff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .forgot-password a:hover {
+            color: #0056b3;
+        }
+
+        /* Sign In Button */
+        .sign-in-button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        .sign-in-button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="login-card-container">
+        <div class="login-card">
+            <div class="logo-placeholder">Your logo</div>
+            <h2>Sub Admin Login</h2>
+
+            <form onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="text" id="email" name="email" placeholder="admin@example.com" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Password" required>
+                </div>
+
+                <div class="forgot-password">
+                    <a href="#" onclick="alert('Feature coming soon'); return false;">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="sign-in-button">Sign In</button>
+                
+                <p id="loginError" style="color: #ef4444; margin-top: 15px; font-weight: 500; height: 20px;"></p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin(event) {
+            // Form ko default tareeqe se submit hone se rokein
+            event.preventDefault();
+
+            // Input fields se email aur password ki value hasil karein
+            const email = document.getElementById('email').value.toLowerCase();
+            const password = document.getElementById('password').value;
+            const loginError = document.getElementById('loginError');
+
+            // Main Admin credentials
+            const mainAdminEmail = 'mainadmin@gmail.com';
+            const mainAdminPassword = 'main123'; // Password wohi hai
+
+            loginError.textContent = ''; // Purana error message clear karein
+
+            // Check karein ke user ne sahi credentials daale hain ya nahi
+            if (email === mainAdminEmail && password === mainAdminPassword) {
+                // Agar Main Admin ke credentials sahi hain, to main dashboard page par bhej dein
+                window.location.href = 'Main admin dashboard.html';
+            } else {
+                // Agar credentials ghalat hain, to error message dikhayein
+                loginError.textContent = 'Invalid username or password.';
+            }
+        }
+
+        // Form submission ko handle karne ke liye event listener
+        document.querySelector('form').addEventListener('submit', handleLogin);
+    </script>
+</body>
+</html>

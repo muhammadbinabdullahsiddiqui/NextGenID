@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - LUAWMS Smart Student Card</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ================== Theme Variables ================== */
+        :root {
+            /* Light Mode (Default) */
+            --color-bg: #0b1c41;
+            --color-sidebar-bg: #0b1c41;
+            --color-sidebar-border: #0056b3;
+            --color-content-card-bg: #ffffff;
+            --color-text-primary-card: #333;
+            --color-text-sidebar: #fff;
+            --color-text-sidebar-user: #aaa;
+            --color-nav-active: #87ceeb;
+            --color-input-border: #ccc;
+        }
+        body.dark-mode {
+            --color-bg: #111827;
+            --color-sidebar-bg: #1f2937;
+            --color-sidebar-border: #4b5563;
+            --color-content-card-bg: #374151;
+            --color-text-primary-card: #f9fafb;
+            --color-text-sidebar: #f9fafb;
+            --color-text-sidebar-user: #9ca3af;
+            --color-input-border: #6b7280;
+        }
+
+        /* ================== Global Styles ================== */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--color-bg);
+            color: var(--color-text-sidebar);
+            transition: background-color 0.3s ease;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ================== Sidebar Styles ================== */
+        .sidebar {
+            width: 300px;
+            background-color: var(--color-sidebar-bg); 
+            padding: 30px 20px;
+            box-sizing: border-box;
+            border-right: 5px solid var(--color-sidebar-border); 
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .logo {
+            width: 60px; 
+            height: 60px;
+            margin-bottom: 10px;
+            border-radius: 10px; 
+        }
+
+        .logo-section h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--color-text-sidebar);
+        }
+
+        .user-email {
+            font-size: 0.9rem;
+            color: var(--color-text-sidebar-user);
+            margin-top: 5px;
+        }
+
+        .navigation ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .navigation li {
+            margin: 20px 0;
+        }
+
+        .navigation a {
+            text-decoration: none;
+            color: var(--color-text-sidebar);
+            font-size: 1.1rem;
+            padding: 10px 0;
+            display: block;
+            transition: color 0.2s;
+        }
+
+        .navigation li.active a, .navigation a:hover {
+            color: var(--color-nav-active); 
+        }
+        /* NEW: Style for standout home link */
+        .navigation li.home-link a {
+            background-color: rgba(135, 206, 235, 0.2); /* Light sky blue background */
+            border: 1px solid rgba(135, 206, 235, 0.4);
+            border-radius: 6px;
+            padding: 10px;
+            font-weight: 600;
+        }
+        .navigation li.home-link a:hover { color: #fff; background-color: rgba(135, 206, 235, 0.3); }
+        .navigation li.active a {
+            font-weight: 700;
+        }
+
+        /* ================== Main Content Styles ================== */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            background-color: var(--color-bg); 
+        }
+
+        .dashboard-card {
+            background-color: var(--color-content-card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            color: var(--color-text-primary-card); 
+        }
+
+        .dashboard-card h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 30px;
+        }
+
+        /* Settings Form Styles */
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 8px; }
+        .form-group input { width: 100%; max-width: 400px; padding: 12px; border-radius: 8px; border: 1px solid var(--color-input-border); font-size: 1rem; background-color: var(--color-content-card-bg); color: var(--color-text-primary-card); }
+        .btn-save { background-color: #0056b3; color: white; padding: 12px 25px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
+        .btn-save:hover { background-color: #004494; }
+
+        /* Theme Switcher Toggle */
+        .theme-switcher {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            margin-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .theme-switcher span { font-weight: 500; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .4s; border-radius: 26px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px;
+            left: 4px; bottom: 4px; background-color: white;
+            transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #10b981; }
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="logo-section">
+                <a href="Landing Page.html" style="text-decoration: none; color: inherit;" class="confirm-navigation">
+                    <img src="logo.png" alt="LUAWMS Logo" class="logo"> 
+                    <h1>LUAWMS SMART STUDENTCARD (NEXT GEN)</h1>
+                </a>
+                <p class="user-email" id="miniAdminUserEmail">loading...</p>
+            </div>
+            
+            <nav class="navigation">
+                <ul>
+                    <li class="home-link"><a href="Landing Page.html" class="confirm-navigation">🏠 Home Page</a></li>
+                    <li><a href="Mini admin dashboard.html">Dashboard</a></li>
+                    <li><a href="Mini admin card details.html">Card Details</a></li>
+                    <li class="active"><a href="#">Settings</a></li>
+                    <li class="theme-switcher">
+                        <span>Dark Mode</span>
+                        <label class="switch">
+                            <input type="checkbox" id="darkModeToggle">
+                            <span class="slider"></span>
+                        </label>
+                    </li>
+                    <li><a href="home.html" id="logoutLink">Logout</a></li> 
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-card">
+                <h2>Settings</h2>
+                <form onsubmit="event.preventDefault(); alert('Password updated successfully! (Demo)');">
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password</label>
+                        <input type="password" id="currentPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <input type="password" id="newPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm New Password</label>
+                        <input type="password" id="confirmPassword" required>
+                    </div>
+                    <button type="submit" class="btn-save">Save Changes</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const body = document.body;
+
+            // --- Personalize for Logged-in User ---
+            const loggedInAdminData = sessionStorage.getItem('loggedInMiniAdmin');
+            if (loggedInAdminData) {
+                const admin = JSON.parse(loggedInAdminData);
+                document.getElementById('miniAdminUserEmail').textContent = admin.email;
+            } else {
+                // If no one is logged in, redirect to login page
+                window.location.href = 'home.html';
+            }
+
+            // Apply saved theme on load
+            if (localStorage.getItem('miniAdminTheme') === 'dark') {
+                body.classList.add('dark-mode');
+                darkModeToggle.checked = true;
+            }
+
+            darkModeToggle.addEventListener('change', () => {
+                body.classList.toggle('dark-mode');
+                localStorage.setItem('miniAdminTheme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+            });
+
+            // --- Logout Confirmation ---
+            const logoutLink = document.getElementById('logoutLink');
+            if (logoutLink) {
+                logoutLink.addEventListener('click', function(event) {
+                    sessionStorage.removeItem('loggedInMiniAdmin'); // Clear session on logout
+                    event.preventDefault(); // Prevent the link from navigating immediately
+                    if (confirm('Are you sure you want to log out?')) {
+                        window.location.href = this.href; // Proceed to logout if confirmed
+                    }
+                });
+            }
+
+            // --- NEW: Confirmation before navigating to Landing Page ---
+            const homeLinks = document.querySelectorAll('.confirm-navigation');
+            homeLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    if (!confirm('Are you sure you want to leave this page and go to the landing page?')) {
+                        event.preventDefault();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

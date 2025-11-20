@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History - NextGen ID</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Using the same styles as the dashboard for consistency */
+        :root {
+            --color-bg: #f4f7fa; /* Professional Light Gray */
+            --color-sidebar-bg: #0d2a58;
+            --color-content-card-bg: #ffffff;
+            --color-text-primary: #374151; /* Softer dark gray for text */
+            --color-text-secondary: #6b7280;
+            --color-metric-card-bg: #f9fafb;
+            --color-table-border: #e5e7eb;
+            --color-input-bg: #ffffff;
+            --color-input-border: #ddd;
+            --color-green-success: #10b981;
+            --color-red-danger: #ef4444;
+        }
+        body.dark-mode {
+            --color-bg: #111827;
+            --color-sidebar-bg: #1f2937;
+            --color-content-card-bg: #374151;
+            --color-text-primary: #f9fafb;
+            --color-text-secondary: #9ca3af;
+            --color-metric-card-bg: #4b5563;
+            --color-table-border: #4b5563;
+            --color-input-bg: #4b5563;
+            --color-input-border: #6b7280;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0; padding: 0;
+            background-color: var(--color-bg); 
+            display: flex; 
+            min-height: 100vh;
+            transition: background-color 0.3s ease;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: var(--color-sidebar-bg);
+            color: white;
+            padding: 20px;
+            flex-shrink: 0; 
+        }
+        .logo-section { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .app-logo { width: 60px; height: 60px; background-color: var(--color-content-card-bg); border-radius: 12px; display: inline-block; margin-bottom: 10px; background-size: cover; }
+        .app-name { font-size: 1.1rem; font-weight: 700; margin: 0; }
+        .user-email { font-size: 0.8rem; color: rgba(255, 255, 255, 0.7); }
+        .nav-link a { display: block; color: white; text-decoration: none; padding: 12px 10px; margin-bottom: 5px; border-radius: 6px; font-weight: 500; transition: background-color 0.3s; }
+        .nav-link a.active, .nav-link a:hover { background-color: rgba(255, 255, 255, 0.15); font-weight: 600; }
+        /* NEW: Style for standout home link */
+        .nav-link a.home-link {
+            background-color: rgba(59, 130, 246, 0.2); /* Light blue background */
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            font-weight: 600;
+        }
+        .nav-link a.home-link:hover {
+            background-color: rgba(59, 130, 246, 0.3); /* A bit brighter on hover */
+        }
+        .main-content { flex-grow: 1; background-color: var(--color-bg); padding: 40px; overflow-y: auto; }
+        .content-card { background-color: var(--color-content-card-bg); border-radius: 12px; padding: 30px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); }
+        .page-title { font-size: 2rem; font-weight: 700; color: var(--color-text-primary); margin-top: 0; margin-bottom: 25px; }
+
+        /* Log Table Styles */
+        .log-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .log-table th, .log-table td { padding: 12px 15px; border-bottom: 1px solid var(--color-table-border); text-align: left; }
+        .log-table th { background-color: var(--color-metric-card-bg); font-weight: 600; text-transform: uppercase; font-size: 0.8rem; }
+        .log-table td { color: var(--color-text-secondary); }
+        .log-table td:nth-child(2) { color: var(--color-text-primary); font-weight: 500; } /* Admin column */
+        .log-table .action-badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .action-create { background-color: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .action-update { background-color: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .action-delete { background-color: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .action-login { background-color: rgba(107, 114, 128, 0.1); color: #6b7280; }
+        body:not(.dark-mode) .table-container {
+            background-color: rgba(37, 99, 235, 0.04); /* Subtle blue tint */
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-section">
+            <a href="Landing Page.html" style="text-decoration: none; color: inherit;" class="confirm-navigation">
+                <div class="app-logo" id="sidebarLogo"></div>
+                <p class="app-name" id="sidebarAppName">LUAWMS SMART STUDENT CARD</p>
+            </a>
+            <p class="user-email">admin.lua@email.com</p>
+        </div>
+        
+        <nav>
+            <div class="nav-link"><a href="Landing Page.html" class="home-link confirm-navigation">🏠 Home Page</a></div>
+            <div class="nav-link"><a href="Main admin dashboard.html">Dashboard</a></div>
+            <div class="nav-link"><a href="Settings.html">Settings</a></div>
+            <div class="nav-link"><a href="#" class="active">History</a></div>
+            <div class="nav-link"><a href="Create New Card Page.html">Add Form</a></div>
+            <div class="nav-link"><a href="Main login page.html" id="logoutLink">Logout</a></div>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="content-card">
+            <h1 class="page-title">Super Admin History</h1>
+            <p style="color: var(--color-text-secondary); margin-top: -20px; margin-bottom: 30px;">
+                This page shows a record of all significant actions performed by super-administrators.
+            </p>
+
+            <div class="table-container">
+                <table class="log-table">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Admin</th>
+                            <th>Action</th>
+                            <th>Target</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Log data will be rendered here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const logTableBody = document.querySelector('.log-table tbody');
+            const logKey = 'adminHistoryLogs';
+
+            // --- Logging Utility ---
+            function logActivity(action, target, details) {
+                const logKey = 'adminHistoryLogs';
+                let logs = JSON.parse(localStorage.getItem(logKey)) || [];
+                const newLog = {
+                    timestamp: new Date().toISOString(),
+                    admin: 'admin.lua@email.com', // Hardcoded admin for this demo
+                    action: action.toUpperCase(),
+                    target: target,
+                    details: details
+                };
+                logs.unshift(newLog); // Add new log to the beginning
+                localStorage.setItem(logKey, JSON.stringify(logs));
+            }
+
+            function renderLogs() {
+                const logs = JSON.parse(localStorage.getItem(logKey)) || [];
+                logTableBody.innerHTML = '';
+
+                if (logs.length === 0) {
+                    logTableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;">No activity has been logged yet.</td></tr>';
+                    return;
+                }
+
+                logs.forEach(log => {
+                    const row = document.createElement('tr');
+                    
+                    const formattedDate = new Date(log.timestamp).toLocaleString('en-US', {
+                        year: 'numeric', month: 'short', day: 'numeric',
+                        hour: '2-digit', minute: '2-digit', hour12: true
+                    });
+
+                    const actionClass = `action-${log.action.toLowerCase()}`;
+
+                    row.innerHTML = `
+                        <td>${formattedDate}</td>
+                        <td>${log.admin}</td>
+                        <td><span class="action-badge ${actionClass}">${log.action}</span></td>
+                        <td>${log.target}</td>
+                        <td>${log.details}</td>
+                    `;
+                    logTableBody.appendChild(row);
+                });
+            }
+
+            // Initialize with some dummy data if logs are empty, to show functionality
+            const existingLogs = JSON.parse(localStorage.getItem(logKey));
+            if (!existingLogs || existingLogs.length === 0) {
+                const sampleLogs = [
+                    { timestamp: new Date().toISOString(), admin: 'system.init@email.com', action: 'INFO', target: 'System', details: 'History log initialized.' }
+                ];
+                localStorage.setItem(logKey, JSON.stringify(sampleLogs));
+            }
+
+            // Initial render
+            renderLogs();
+
+            // Listen for changes from other tabs
+            window.addEventListener('storage', () => renderLogs());
+
+            // --- Load Custom App Settings ---
+            const appName = localStorage.getItem('appName');
+            const appLogo = localStorage.getItem('appLogo');
+            if (appName) {
+                document.getElementById('sidebarAppName').textContent = appName;
+            }
+            if (appLogo) {
+                document.getElementById('sidebarLogo').style.backgroundImage = `url('${appLogo}')`;
+            }
+
+            // Apply dark mode if needed
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
+
+            // --- Logout Confirmation ---
+            const logoutLink = document.getElementById('logoutLink');
+            if (logoutLink) {
+                logoutLink.addEventListener('click', function(event) {
+                    event.preventDefault(); // Prevent the link from navigating immediately
+                    logActivity('LOGOUT', 'System', 'Admin logged out.');
+                    if (confirm('Are you sure you want to log out?')) {
+                        window.location.href = this.href; // Proceed to logout
+                    }
+                });
+            }
+
+            // --- NEW: Confirmation before navigating to Landing Page ---
+            const homeLinks = document.querySelectorAll('.confirm-navigation');
+            homeLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    if (!confirm('Are you sure you want to leave this page and go to the landing page?')) {
+                        event.preventDefault();
+                    }
+                });
+            }
+        });
+
+    </script>
+</body>
+</html>

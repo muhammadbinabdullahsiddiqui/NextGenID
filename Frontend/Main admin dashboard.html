@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | NextGen ID</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variables and Base Styles */
+        :root {
+            /* Light Mode (Default) */
+            --color-bg: #f4f7fa; /* Professional Light Gray */
+            --color-sidebar-bg: #0d2a58; /* Keep strong brand blue */
+            --color-content-card-bg: #ffffff;
+            --color-text-primary: #374151; /* Softer dark gray for text */
+            --color-text-secondary: #6b7280;
+            --color-metric-card-bg: #f9fafb;
+            --color-table-border: #e5e7eb;
+            --color-action-card-bg: #0d2a58;
+            --color-action-card-hover: #1c4a8a; /* Slightly brighter hover */
+            --color-modal-content-bg: #ffffff;
+            --color-input-bg: #ffffff;
+            --color-input-border: #ddd;
+
+            /* Static Colors */
+            --color-green-success: #10b981;
+            --color-red-danger: #ef4444;
+            --color-gray-muted: #9ca3af;
+            --color-dark-green: #5a752b;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--color-bg); 
+            display: flex; 
+            min-height: 100vh;
+            transition: background-color 0.3s ease;
+        }
+
+        /* 1. Sidebar/Navigation (Same as before) */
+        .sidebar {
+            width: 250px; /* Fixed width */
+            background-color: var(--color-sidebar-bg);
+            color: white;
+            padding: 20px;
+            flex-shrink: 0; 
+        }
+        .logo-section {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .app-logo {
+            width: 60px;
+            height: 60px;
+            background-color: var(--color-card-white);
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 10px;
+            background-size: cover;
+        }
+        .app-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .user-email {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .nav-link a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 12px 10px;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        .nav-link a.active, .nav-link a:hover {
+            background-color: rgba(255, 255, 255, 0.15); 
+            font-weight: 600;
+        }
+
+        /* 2. Main Content Area */
+        .main-content {
+            flex-grow: 1;
+            background-color: var(--color-bg);
+            padding: 40px;
+            overflow-y: auto;
+        }
+        .content-card {
+            background-color: var(--color-content-card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .dashboard-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        /* 3. Metrics Cards (KPIs) - Same as before */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .metric-card {
+            background-color: var(--color-metric-card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .metric-card:hover {
+            transform: translateY(-3px);
+        }
+        .metric-card.active-filter {
+            outline: 3px solid var(--color-action-card-bg);
+            transform: scale(1.02);
+        }
+        .metric-card h3 {
+            font-size: 0.9rem;
+            color: var(--color-text-secondary);
+            margin-top: 0;
+            margin-bottom: 5px;
+        }
+        .metric-card p {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0;
+        }
+        .metric-card.total p { color: var(--color-action-card-bg); }
+        .metric-card.issued p { color: var(--color-green-success); }
+        .metric-card.pending p { color: var(--color-red-danger); }
+
+
+        /* 4. Action Grid - NEW STYLES */
+        .action-grid {
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Flexible columns */
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .action-card {
+            background-color: var(--color-action-card-bg);
+            color: white;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            height: 120px; /* Uniform height for box type */
+            border-radius: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            background-color: var(--color-action-card-hover);
+        }
+        .action-card .icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+        .action-card .label {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        /* 5. Student Table Styles (Same as before) */
+        .table-area { margin-top: 20px; }
+        .table-header-area {
+            padding-bottom: 20px; /* Use padding instead of border to create space */
+            display: flex;
+            justify-content: space-between;
+            z-index: 5; /* Ensure this container is above the table */
+            align-items: center;
+        }
+        /* New Search Bar Design */
+        .search-container {
+            position: relative;
+            width: 400px;
+            z-index: 2; /* Ensure search bar is above table headers */
+        }
+        .search-input { 
+            width: 100%;
+            padding: 12px 45px 12px 45px; /* Padding for search and clear icons */
+            border: 1px solid var(--color-input-border);
+            border-radius: 25px; /* Rounded corners */
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            background-color: var(--color-input-bg);
+            color: var(--color-text-primary);
+            transition: box-shadow 0.2s;
+        }
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(13, 42, 88, 0.2);
+        }
+        .search-container .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--color-text-secondary);
+        }
+        .clear-search-btn {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            display: none; /* Hidden by default */
+            z-index: 3;
+        }
+        body.dark-mode .search-input:focus {
+            box-shadow: 0 0 0 3px rgba(165, 180, 252, 0.3);
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; table-layout: fixed; /* Ensures columns are even */ }
+        th, td { padding: 16px 15px; border-bottom: 1px solid var(--color-table-border); color: var(--color-text-primary); text-align: left; /* Align all text to the left */ word-wrap: break-word; /* Prevent long text from overflowing */ }
+        th { 
+            font-weight: 600; 
+            background-color: var(--color-metric-card-bg); /* Light background for header */
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            user-select: none; /* Prevent text selection on click */
+        }
+        th[data-column] {
+            cursor: pointer;
+            position: relative;
+        }
+        th[data-column] .sort-icon {
+            display: inline-block;
+            width: 1em;
+            text-align: center;
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--color-text-secondary);
+            font-size: 0.9em;
+        }
+        th.sorted.asc .sort-icon::after { content: '▲'; }
+        th.sorted.desc .sort-icon::after { content: '▼'; }
+        th[data-column]:hover {
+            background-color: rgba(0,0,0,0.05);
+        }
+        /* Specific column widths for better layout */
+        th:nth-child(1), td:nth-child(1) { width: 12%; } /* Student ID */
+        th:nth-child(2), td:nth-child(2) { width: 20%; } /* Name */
+        th:nth-child(7), td:nth-child(7) { width: 18%; } /* Last Updated */
+
+        /* New Badge Styles */
+        .badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-success {
+            background-color: rgba(16, 185, 129, 0.1); /* Light green */
+            color: var(--color-green-success);
+        }
+        .badge-secondary {
+            background-color: rgba(107, 114, 128, 0.1); /* Light gray */
+            color: var(--color-text-secondary);
+        }
+
+        /* Table Scroll Container */
+        .table-container {
+            max-height: 600px; /* Adjust height as needed */
+            overflow-y: auto;
+        }
+        .table-container tbody tr {
+            transition: background-color 0.2s ease;
+        }
+        .table-container tbody tr:nth-child(even) {
+            background-color: var(--color-metric-card-bg);
+        }
+        .table-container tbody tr:hover {
+            background-color: rgba(13, 42, 88, 0.1);
+            cursor: pointer;
+        }
+
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .action-grid { grid-template-columns: repeat(2, 1fr); }
+            .action-card { height: 100px; }
+        }
+        @media (max-width: 1024px) {
+            .metrics-grid { grid-template-columns: 1fr; }
+            .sidebar { width: 200px; }
+        }
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .action-grid { grid-template-columns: 1fr; } /* Stack actions on mobile */
+            .table-header-area { flex-direction: column; align-items: flex-start; gap: 15px; }
+        }
+        body.dark-mode .table-container tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        body.dark-mode th[data-column]:hover {
+            background-color: rgba(255,255,255,0.05);
+        }
+    </style>
+    <style>
+        /* 6. Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none; /* Hidden by default */
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+        .modal-content {
+            background-color: var(--color-modal-content-bg);
+            padding: 30px;
+            /* NEW: Add a subtle border for a more defined look */
+            border: 1px solid var(--color-table-border);
+            /* NEW: Slightly different background for the main modal area */
+            background-color: var(--color-bg);
+
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--color-text-secondary);
+        }
+        .modal-result {
+            margin-top: 20px;
+            background-color: var(--color-metric-card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            white-space: pre-wrap; /* To respect newlines */
+        }
+        .modal-result .student-info {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .modal-result .confirm-remove-btn {
+            background-color: var(--color-red-danger);
+            color: white;
+            width: 100%;
+            border: none;
+        }
+        /* Mini ID Card Styles for Modal */
+        .modal-result-grid {
+            display: grid;
+            grid-template-columns: 1fr 250px; /* Text on left, card on right */
+            gap: 25px;
+            align-items: start;
+        }
+        #modalResultText {
+            white-space: pre-wrap;
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+        .mini-id-card-container {
+            transform: scale(0.85);
+            transform-origin: top right;
+        }
+        .mini-id-card {
+            width: 3.375in; height: 2.125in;
+            background-color: var(--color-content-card-bg);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .mini-id-card .card-header { background-color: var(--color-sidebar-bg); color: white; text-align: center; padding: 6px 0; }
+        .mini-id-card .card-header h1 { font-size: 0.15in; margin: 0; font-weight: 600; }
+        .mini-id-card .card-body { display: flex; padding: 0.15in; gap: 0.15in; flex-grow: 1; }
+        .mini-id-card .student-photo { width: 1in; height: 1.2in; border: 2px solid var(--color-sidebar-bg); display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        .mini-id-card .student-photo img { width: 100%; height: 100%; object-fit: cover; }
+        .mini-id-card .student-photo .placeholder { font-size: 0.5in; color: var(--color-text-secondary); }
+        .mini-id-card .student-details { flex-grow: 1; font-size: 0.1in; }
+        .mini-id-card .detail-item { margin-bottom: 0.07in; }
+        .mini-id-card .detail-item label { display: block; font-size: 0.08in; color: var(--color-text-secondary); font-weight: 500; }
+        .mini-id-card .detail-item span { font-weight: 600; color: var(--color-text-primary); }
+        .mini-id-card .card-footer { background-color: var(--color-sidebar-bg); height: 0.18in; }
+
+        @media (max-width: 768px) {
+            .modal-result-grid { grid-template-columns: 1fr; }
+            .mini-id-card-container { transform: scale(1); margin-top: 20px; }
+        }
+
+        .modal-edit-form .form-group { margin-bottom: 15px; }
+        .modal-edit-form label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 5px; color: var(--color-text-secondary); }
+        .modal-edit-form .save-btn { background-color: var(--color-green-success); color: white; width: 100%; border: none; }
+        .modal-edit-form .form-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-top: 20px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--color-table-border);
+            padding-bottom: 8px;
+        }
+        .modal-edit-form .photo-preview {
+            width: 120px; height: 150px; border: 2px dashed var(--color-input-border);
+            border-radius: 8px; cursor: pointer; background-size: cover; background-position: center;
+            margin: 0 auto 15px auto; display: flex; justify-content: center; align-items: center; color: var(--color-text-secondary);
+        }
+        .modal-edit-form .photo-preview span { font-size: 0.8rem; text-align: center; }
+        .modal-edit-form .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .modal-edit-form .full-width { grid-column: 1 / -1; }
+        .modal-content { max-height: 90vh; overflow-y: auto; }
+        .action-card:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* --- NEW: Container for static cards --- */
+        #cardDisplayContainer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px; /* Space between front and back card */
+            margin: 0 auto;
+            margin-bottom: 20px;
+        }
+
+        /* --- NEW: Styles for the new Printable Card Design inside the modal --- */
+        .modal-card-front, .modal-card-back {
+            width: 400px;
+            height: 250px;
+            border-radius: 20px;
+            color: white;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        .modal-card-front {
+            background: radial-gradient(circle at 50% 50%, #7c3aed 0%, #4f46e5 25%, #4b0082 70%, #1e0033 100%);
+        }
+        .modal-card-back {
+            background: #2f2d57;
+            position: relative; /* Changed from absolute for static display */
+            display: grid;
+            grid-template-areas: "photo info" "instructions instructions" "emergency emergency" "footer footer";
+            grid-template-columns: 120px 1fr;
+            grid-template-rows: auto 1fr auto auto;
+            gap: 10px 15px;
+        }
+        .modal-photo-placeholder {
+            grid-area: photo;
+            width: 90px;
+            height: 110px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 3px solid #7c3aed;
+            background-size: cover;
+            background-position: center;
+        }
+        .modal-info-details { grid-area: info; font-size: 14px; align-self: center; line-height: 1.4; }
+        .modal-info-details table { width: 100%; border-collapse: collapse; }
+        .modal-info-details td:first-child { font-weight: 600; width: 75px; padding-right: 8px; white-space: nowrap; color: rgba(255, 255, 255, 0.7); }
+        .modal-info-details td:last-child { word-break: break-word; overflow-wrap: break-word; font-weight: 600; color: #ffffff; }
+        .modal-instructions-section { grid-area: instructions; margin-top: 5px; }
+        .modal-instructions-title { font-size: 12px; margin: 0 0 5px 0; text-transform: uppercase; font-weight: 800; color: rgba(255, 255, 255, 0.7); }
+        .modal-instructions-list { font-size: 10px; padding-left: 15px; margin: 0; }
+        .modal-instructions-list li { margin-bottom: 3px; }
+        .modal-emergency-contact { grid-area: emergency; text-align: center; background-color: rgba(255, 255, 255, 0.2); padding: 8px 15px; font-size: 12px; border-radius: 8px; margin-top: 10px; font-weight: 500; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); word-break: break-word; }
+        .modal-emergency-contact strong { color: #ffcc00; }
+        .modal-card-footer-back { grid-area: footer; display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px; }
+        .modal-valid-date { font-size: 14px; font-weight: bold; font-style: italic; }
+        /* --- NEW: Styles for Check Details Modal Layout --- */
+        .full-student-details-display {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: var(--color-content-card-bg); /* Use card background for tabs */
+        }
+        .student-photo-large {
+            width: 120px;
+            height: 150px;
+            border-radius: 8px;
+            background-color: var(--color-metric-card-bg);
+            float: left;
+            margin-right: 20px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .student-photo-large img { width: 100%; height: 100%; object-fit: cover; }
+        .student-photo-large .placeholder-large { font-size: 3rem; color: var(--color-text-secondary); }
+        .student-details-list-full { list-style: none; padding: 0; margin: 0; }
+        .student-details-list-full li { padding: 6px 0; font-size: 0.95rem; border-bottom: 1px solid var(--color-table-border); }
+        .student-details-list-full li:last-child { border-bottom: none; }
+        .student-details-list-full strong { color: var(--color-text-primary); font-weight: 600; min-width: 150px; display: inline-block; }
+        .student-details-list-full span { color: var(--color-text-secondary); }
+
+        /* --- NEW: Professional Tab Styles for Details Modal --- */
+        .details-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--color-table-border);
+            margin-bottom: 20px;
+        }
+        .details-tab-button {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: none;
+            border: 0;
+            border-bottom: 3px solid transparent;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            margin-bottom: -1px; /* Align with the container's border */
+            transition: color 0.2s, border-color 0.2s;
+        }
+        .details-tab-button:hover { color: var(--color-text-primary); }
+        .details-tab-button.active { color: var(--color-action-card-bg); border-bottom-color: var(--color-action-card-bg); font-weight: 600; }
+        body.dark-mode .details-tab-button.active { color: #a5b4fc; border-bottom-color: #a5b4fc; }
+        .details-tab-content { display: none; }
+        .details-tab-content.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- New: Wizard Styles --- */
+        .wizard-progress {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            list-style: none;
+            padding: 0;
+        }
+        .wizard-progress-step {
+            text-align: center;
+            flex-grow: 1;
+            color: var(--color-text-secondary);
+            position: relative;
+        }
+        .wizard-progress-step::before { /* The line */
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: -50%;
+            width: 100%;
+            height: 2px;
+            background-color: var(--color-input-border);
+        }
+        .wizard-progress-step:first-child::before { content: none; }
+        .wizard-progress-step .step-circle { display: inline-block; width: 24px; height: 24px; line-height: 24px; border-radius: 50%; background-color: var(--color-input-border); margin-bottom: 5px; font-size: 0.8rem; }
+        .wizard-progress-step .step-name { font-size: 0.8rem; font-weight: 500; }
+        .wizard-progress-step.active .step-circle { background-color: var(--color-action-card-bg); color: white; }
+        .wizard-progress-step.active .step-name { color: var(--color-text-primary); font-weight: 600; }
+        .wizard-step { display: none; }
+        .wizard-step.active { display: block; }
+        .wizard-nav { display: flex; justify-content: space-between; margin-top: 25px; }
+        .wizard-nav .btn { padding: 10px 20px; }
+        .action-card:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Spinner for loading state */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* 7. Toast Notification Styles */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translate(-50%, 100px); /* Start off-screen */
+            background-color: #323232;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 2000;
+            transition: transform 0.4s ease-in-out;
+        }
+        .toast.show {
+            transform: translate(-50%, 0); /* Slide into view */
+        }
+        .toast-undo-btn { background: none; border: none; color: #66bfff; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+        .toast-undo-btn:hover { text-decoration: underline; }
+
+        /* 8. Dark Mode Styles */
+        body.dark-mode {
+            --color-bg: #111827;
+            --color-sidebar-bg: #1f2937;
+            --color-content-card-bg: #374151;
+            --color-text-primary: #f9fafb;
+            --color-text-secondary: #9ca3af;
+            --color-metric-card-bg: #4b5563;
+            --color-table-border: #4b5563;
+            --color-action-card-bg: #4b5563;
+            --color-action-card-hover: #5a677a;
+            --color-modal-content-bg: #374151;
+            --color-input-bg: #4b5563;
+            --color-input-border: #6b7280;
+        }
+        body.dark-mode .metric-card.active-filter {
+            outline-color: #a5b4fc;
+        }
+        body.dark-mode .metric-card.total p { color: #a5b4fc; }
+        body.dark-mode .app-logo { background-color: #4b5563; }
+
+        /* 9. Theme Switcher Toggle */
+        .theme-switcher {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 10px;
+            margin-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .theme-switcher span { font-weight: 500; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 26px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 4px; bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--color-green-success); }
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+    </style>
+    <style>
+        /* Add .btn and .btn-danger styles for the new modal */
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-danger { background-color: var(--color-red-danger); color: white; }
+        .btn-secondary { background-color: var(--color-text-secondary); color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-section">
+            <a href="Landing Page.html" style="text-decoration: none; color: inherit;" class="confirm-navigation">
+                <div class="app-logo" id="sidebarLogo"></div>
+                <p class="app-name" id="sidebarAppName">LUAWMS SMART STUDENT CARD</p>
+            </a>
+            <p class="user-email">admin.lua@email.com</p>
+        </div>
+        
+        <nav>
+            <div class="nav-link"><a href="Landing Page.html" class="confirm-navigation">🏠 Home Page</a></div>
+            <div class="nav-link"><a href="#" class="active">Dashboard</a></div>
+            <div class="nav-link"><a href="Settings.html">Settings</a></div>
+            <div class="nav-link"><a href="Manage Admins.html">Manage Admins</a></div>
+            <div class="nav-link"><a href="History.html">History</a></div>
+            <div class="theme-switcher">
+                <span>Dark Mode</span>
+                <label class="switch">
+                    <input type="checkbox" id="darkModeToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="nav-link"><a href="Main login page.html" id="logoutLink">Logout</a></div>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="content-card">
+            <h1 class="dashboard-title">Super Admin Dashboard</h1>
+
+            <div class="metrics-grid" id="metrics">
+                <div id="totalStudentsCard" class="metric-card total">
+                    <h3>Total Students</h3>
+                    <p id="totalStudentsCount">0</p>
+                </div>
+                <div id="issuedCardsCard" class="metric-card issued">
+                    <h3>Smart Cards Issued</h3>
+                    <p id="cardsIssuedCount">0</p>
+                </div>
+                <div id="pendingCardsCard" class="metric-card pending">
+                    <h3>Pending Cards </h3>
+                    <p id="cardsPendingCount">0</p>
+                </div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 30px 0;">
+
+            <h2 id="actions" style="font-size: 1.5rem; margin-bottom: 20px; color: var(--color-text-primary);">Card Management Actions</h2>
+            <div class="action-grid">
+                <a href="Create New Card Page.html" class="action-card">
+                    <span class="icon">💳</span>
+                    <span class="label">Create New Card</span>
+                </a>
+                
+                <a href="Manage Forms.html" class="action-card" style="background-color: #f59e0b;">
+                    <span class="icon">📄</span>
+                    <span class="label">Manage Sub-Admin Forms</span>
+                </a>
+                
+                <a href="#" id="updateStudentBtn" class="action-card">
+                    <span class="icon">🔄</span>
+                    <span class="label">Update Student Card</span>
+                </a>
+                
+                <a href="#" id="removeStudentBtn" class="action-card" style="background-color: var(--color-red-danger);">
+                    <span class="icon">🗑️</span>
+                    <span class="label">Remove Student/Card</span>
+                </a>
+
+                <a href="#" id="printCardBtn" class="action-card" style="background-color: #4a90e2;">
+                    <span class="icon">🖨️</span>
+                    <span class="label">Print ID Card</span>
+                </a>
+            </div>
+
+
+            <div class="table-area" id="table">
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 30px 0;">
+                <h2 style="font-size: 1.5rem; margin-bottom: 20px; color: var(--color-text-primary);">Student Card Status</h2>
+                <div class="table-header-area">
+                    <div class="search-container">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchInput" class="search-input" placeholder="Search by ID, Name, or Department...">
+                        <button id="clearSearchBtn" class="clear-search-btn">&times;</button>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table id="studentsTable">
+                        <thead>
+                            <tr>
+                                <th data-column="studentId">Student ID <span class="sort-icon"></span></th>
+                                <th data-column="name">Name <span class="sort-icon"></span></th>
+                                <th data-column="department">Department <span class="sort-icon"></span></th>
+                                <th data-column="cardNumber">Card Number <span class="sort-icon"></span></th>
+                                <th data-column="hasCard">Status <span class="sort-icon"></span></th>
+                                <th data-column="printCount">Print Count <span class="sort-icon"></span></th>
+                                <th data-column="lastUpdated">Last Updated <span class="sort-icon"></span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal for Checking Card Details -->
+    <div id="checkDetailsModal" class="modal-overlay">
+        <div class="modal-content">
+            <span id="closeModalBtn" class="modal-close">&times;</span>
+            <h2 style="margin-top: 0; color: var(--color-text-primary);">Check Student Card Details</h2>
+            <p style="color: #6b7280; margin-bottom: 20px;">Enter the Student ID or Card Number to find their record.</p>
+            
+            <form id="checkDetailsForm">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <input type="text" id="modalSearchInput" class="search-input" placeholder="e.g., 2K21-CS-02 or C10001" required style="width: 100%; box-sizing: border-box; padding: 12px; border-radius: 8px; border: 1px solid #ddd;">
+                </div>
+                <button type="submit" class="action-card" style="width: 100%; height: auto; padding: 12px;">Search</button>
+            </form>
+
+            <div id="modalResult" class="modal-result" style="display: none;">
+                <!-- NEW: Static Card Display Container -->
+                <div id="cardDisplayContainer" style="display: none;">
+                    <!-- Front of the Card -->
+                    <div class="modal-card-front">
+                        <div style="display: flex; align-items: center; margin-bottom: 1.5rem;">
+                            <div style="width: 2.5rem; height: 2.5rem; border-radius: 9999px; margin-right: 0.625rem; background-color: white; background-size: contain; background-position: center; background-image: url('Lasbela_University_of_Agriculture,_Water_and_Marine_Sciences_logo.png');"></div>
+                            <p style="font-size: 0.75rem; font-weight: 500; line-height: 1.25; text-transform: uppercase; max-width: 80%;">LASBELA UNIVERSITY OF AGRICULTURE WATER AND MARINE SCIENCES, UTHAL BALOCHISTAN</p>
+                        </div>
+                        <div style="margin-top: 3rem;">
+                            <h1 id="modal-front-name" style="font-size: 1.5rem; font-weight: 900; letter-spacing: 0.05em; margin: 0 0 0.375rem 0;"></h1>
+                            <p id="modal-front-reg-no" style="font-size: 1.25rem; margin: 0; letter-spacing: 0.05em;"></p>
+                        </div>
+                        <p id="modal-front-program" style="font-size: 0.875rem; font-weight: 700; text-transform: uppercase; margin: 0; position: absolute; bottom: 1.25rem; left: 1.25rem;"></p>
+                        <div style="position: absolute; top: 0; right: 0; height: 100%; width: 2.5rem; background-color: rgba(255, 255, 255, 0.1); border-top-right-radius: 1.25rem; border-bottom-right-radius: 1.25rem;">
+                            <p style="position: absolute; left: 50%; top: 50%; transform: rotate(-90deg) translateX(-50%) translateY(-50%); transform-origin: center; font-size: 1rem; letter-spacing: 4px; font-weight: 700; white-space: nowrap; text-transform: uppercase; color: white; width: 250px; text-align: center;">NEXTGEN ID CARD</p>
+                        </div>
+                        <div style="position: absolute; bottom: 1.25rem; right: 1.25rem; text-align: right; line-height: 1;">
+                            <div id="modal-front-cardNumber" style="font-size: 1.5rem; font-weight: 900; letter-spacing: 0.1em; margin-bottom: 0.375rem;"></div>
+                            <div style="font-size: 0.5rem; line-height: 1; letter-spacing: 0.1em; opacity: 0.6; font-family: monospace;">&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
+                        </div>
+                    </div>
+                    <!-- Back of the Card -->
+                    <div class="modal-card-back">
+                        <div id="modal-back-photo" class="modal-photo-placeholder"></div>
+                        <div class="modal-info-details">
+                            <table>
+                                <tr><td>F/Name:</td><td id="modal-back-father-name"></td></tr>
+                                <tr><td>Reg. No:</td><td id="modal-back-reg-no"></td></tr>
+                                <tr><td>Faculty:</td><td id="modal-back-faculty"></td></tr>
+                                <tr><td>Session:</td><td id="modal-back-session"></td></tr>
+                                <tr><td>Program:</td><td id="modal-back-program"></td></tr>
+                            </table>
+                        </div>
+                        <div class="modal-instructions-section">
+                            <h3 class="modal-instructions-title">INSTRUCTIONS</h3>
+                            <ol class="modal-instructions-list">
+                                <li>Students must keep this card during the classes and show on demand by administration.</li>
+                                <li>If the card is lost, please contact the issuing authority</li>
+                                <li>Rs. 500/- will be charged for issuance of a new card</li>
+                            </ol>
+                        </div>
+                        <div class="modal-emergency-contact">
+                            In case of emergency please contact <strong>+92853-610246</strong>
+                        </div>
+                        <div class="modal-card-footer-back">
+                            <div class="modal-valid-date" id="modal-back-valid-upto"></div>
+                            <div style="text-align: right; line-height: 1;">
+                                <div id="modal-back-cardNumber" style="font-size: 1.5rem; font-weight: 900; letter-spacing: 0.1em; margin-bottom: 0.375rem;"></div>
+                                <div style="font-size: 0.5rem; line-height: 1; letter-spacing: 0.1em; opacity: 0.6; font-family: monospace;">&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- NEW: Tabbed interface for full details -->
+                <div id="fullDetailsContainer" class="full-student-details-display" style="display: none;">
+                    <div class="details-tabs">
+                        <button class="details-tab-button active" data-tab="personal">Personal</button>
+                        <button class="details-tab-button" data-tab="academic">Academic & Card</button>
+                        <button class="details-tab-button" data-tab="contact">Contact</button>
+                    </div>
+                    <div id="tab-personal" class="details-tab-content active"><ul class="student-details-list-full"></ul></div>
+                    <div id="tab-academic" class="details-tab-content"><ul class="student-details-list-full"></ul></div>
+                    <div id="tab-contact" class="details-tab-content"><ul class="student-details-list-full"></ul></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Removing a Student -->
+    <div id="removeStudentModal" class="modal-overlay">
+        <div class="modal-content">
+            <span id="closeRemoveModalBtn" class="modal-close">&times;</span>
+            <h2 style="margin-top: 0; color: var(--color-text-primary);">Remove Student / Card</h2>
+            <p style="color: #6b7280; margin-bottom: 20px;">First, find the student by entering their ID or Card Number.</p>
+            
+            <form id="removeStudentForm">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <input type="text" id="removeModalSearchInput" class="search-input" placeholder="e.g., 2K21-CS-02 or C10001" required style="width: 100%; box-sizing: border-box; padding: 12px; border-radius: 8px; border: 1px solid #ddd;">
+                </div>
+                <button type="submit" class="action-card" style="width: 100%; height: auto; padding: 12px;">Find Student</button>
+            </form>
+
+            <div id="removeModalResult" class="modal-result" style="display: none;">
+                <div class="student-info">
+                    <!-- Front of the Card -->
+                </div>
+                <button id="confirmRemoveBtn" class="action-card confirm-remove-btn" style="height: auto; padding: 12px;">Confirm & Remove Student</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Undo Toast Notification --><div id="undoToast" class="toast">
+        <span id="toastMessage">Student removed.</span>
+        <button id="undoBtn" class="toast-undo-btn">Undo</button>
+    </div>
+
+    <!-- Modal for Updating a Student -->
+    <div id="updateStudentModal" class="modal-overlay">
+        <div class="modal-content">
+            <span id="closeUpdateModalBtn" class="modal-close" style="z-index: 10;">&times;</span>
+            <h2 style="margin-top: 0; color: var(--color-text-primary);">Update Student Card</h2>
+            
+            <!-- Step 1: Search Form -->
+            <div id="updateSearchStep">
+                <p style="color: var(--color-text-secondary); margin-bottom: 20px;">Find the student to update by their ID or Card Number.</p>
+                <form id="updateStudentSearchForm">
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <input type="text" id="updateModalSearchInput" class="search-input" placeholder="e.g., 2K21-CS-02 or C10001" required style="width: 100%; box-sizing: border-box; padding: 12px; border-radius: 8px; border: 1px solid #ddd;">
+                    </div>
+                    <button type="submit" class="action-card" style="width: 100%; height: auto; padding: 12px;">Find Student</button>
+                </form>
+            </div>
+
+            <!-- NEW: Step 2: Preview Student Details -->
+            <div id="updatePreviewStep" style="display: none; text-align: center;">
+                <p style="color: var(--color-text-secondary); margin-bottom: 20px;">Student found. Review details before proceeding.</p>
+                <div id="updateMiniCardContainer" class="mini-id-card-container" style="transform: scale(1); margin: 0 auto 20px auto;">
+                    <div class="mini-id-card">
+                        <div class="card-header">
+                            <h1 id="updateCardHeaderName">LUAWMS SMART STUDENT CARD</h1>
+                        </div>
+                        <div class="card-body">
+                            <div class="student-photo">
+                                <img id="updateCardPhoto" src="" alt="Photo" style="display: none;">
+                                <span class="placeholder">📷</span>
+                            </div>
+                            <div class="student-details">
+                                <div class="detail-item"><label>Name</label><span id="updateCardName"></span></div>
+                                <div class="detail-item"><label>Student ID</label><span id="updateCardStudentId"></span></div>
+                                <div class="detail-item"><label>Department</label><span id="updateCardDepartment"></span></div>
+                                <div class="detail-item"><label>Card Number</label><span id="updateCardCardNumber"></span></div>
+                            </div>
+                        </div>
+                        <div class="card-footer"></div>
+                    </div>
+                </div>
+                <button type="button" id="proceedToUpdateBtn" class="action-card" style="width: 100%; height: auto; padding: 12px;">Proceed to Update</button>
+            </div>
+
+            <!-- Step 2: Edit Form (hidden by default) -->
+            <div id="updateEditStep" class="modal-edit-form" style="display: none;">
+                <!-- New: Wizard Progress Bar -->
+                <ul class="wizard-progress" id="updateWizardProgress">
+                    <li class="wizard-progress-step active" data-step="1"><div class="step-circle">1</div><div class="step-name">Personal</div></li>
+                    <li class="wizard-progress-step" data-step="2"><div class="step-circle">2</div><div class="step-name">Academic</div></li>
+                    <li class="wizard-progress-step" data-step="3"><div class="step-circle">3</div><div class="step-name">Card & Photo</div></li>
+                </ul>
+
+                <form id="updateStudentEditForm">
+                    <!-- Wizard Step 1: Personal Info -->
+                    <div class="wizard-step active" data-step="1">
+                        <div class="form-section-title">Personal Information</div>
+                        <div class="form-grid">
+                            <div class="form-group full-width"><label for="updateNameInput">Name</label><input type="text" id="updateNameInput" required></div>
+                            <div class="form-group"><label for="updateFnameInput">Father's Name</label><input type="text" id="updateFnameInput"></div>
+                            <div class="form-group"><label for="updateDobInput">Date of Birth</label><input type="date" id="updateDobInput"></div>
+                            <div class="form-group"><label for="updateCnicInput">CNIC</label><input type="text" id="updateCnicInput"></div>
+                        </div>
+                    </div>
+
+                    <!-- Wizard Step 2: Academic & Contact -->
+                    <div class="wizard-step" data-step="2">
+                        <div class="form-section-title">Academic & Contact Information</div>
+                        <div class="form-grid">
+                            <div class="form-group"><label for="updateStudentIdInput">Student ID</label><input type="text" id="updateStudentIdInput" required></div>
+                            <div class="form-group"><label for="updateDepartmentInput">Department</label><input type="text" id="updateDepartmentInput" required></div>
+                            <div class="form-group"><label for="updateBloodGroupInput">Blood Group</label><input type="text" id="updateBloodGroupInput"></div>
+                            <div class="form-group"><label for="updateContactInput">Personal Contact</label><input type="text" id="updateContactInput"></div>
+                            <div class="form-group full-width"><label for="updateGuardianContactInput">Guardian's Contact</label><input type="text" id="updateGuardianContactInput"></div>
+                        </div>
+                    </div>
+
+                    <!-- Wizard Step 3: Card & Photo -->
+                    <div class="wizard-step" data-step="3">
+                        <div class="form-section-title">Card & Photo Details</div>
+                        <div class="photo-preview" id="updatePhotoPreview"><span>Click to change</span></div>
+                        <input type="file" id="updatePhotoUpload" accept="image/*" style="display: none;">
+                        <div class="form-grid" style="margin-top: 15px;">
+                            <div class="form-group"><label for="updateCardNumberInput">Card Number</label><input type="text" id="updateCardNumberInput" placeholder="e.g., C10005"></div>
+                            <div class="form-group"><label for="updateCardStatusSelect">Card Status</label><select id="updateCardStatusSelect"><option value="true">Issued</option><option value="false">Not Issued</option></select></div>
+                        </div>
+                    </div>
+
+                    <!-- New: Wizard Navigation -->
+                    <div class="wizard-nav">
+                        <button type="button" id="updatePrevBtn" class="btn" style="display: none;">Previous</button>
+                        <button type="button" id="updateNextBtn" class="btn btn-primary">Next</button>
+                        <button type="submit" id="saveUpdateBtn" class="action-card save-btn" style="height: auto; padding: 12px; display: none;">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="updateModalResult" class="modal-result" style="display: none; margin-top: 15px;">
+                <!-- Search feedback will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Printing a Card -->
+    <div id="printCardModal" class="modal-overlay">
+        <div class="modal-content">
+            <span id="closePrintModalBtn" class="modal-close">&times;</span>
+            <h2 style="margin-top: 0; color: var(--color-text-primary);">Print Student ID Card</h2>
+            <p style="color: #6b7280; margin-bottom: 20px;">Enter the Student ID or Card Number to generate their printable ID card.</p>
+            
+            <form id="printCardForm">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <input type="text" id="printModalSearchInput" class="search-input" placeholder="e.g., 2K21-CS-02 or C10001" required style="width: 100%; box-sizing: border-box; padding: 12px; border-radius: 8px; border: 1px solid #ddd;">
+                </div>
+                <button type="submit" class="action-card" style="width: 100%; height: auto; padding: 12px; background-color: #4a90e2;">Find & Generate Card</button>
+            </form>
+
+            <div id="printModalResult" class="modal-result" style="display: none; margin-top: 15px;">
+                <!-- Search feedback will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- UNIFIED: Custom Confirmation Modal for All Warnings -->
+    <div id="customConfirmModal" class="modal-overlay">
+        <div class="modal-content" style="text-align: center;">
+            <span id="modalConfirmIcon" class="confirm-modal-icon"></span>
+            <h2 id="modalConfirmTitle" style="margin-top: 0; font-size: 1.5rem;"></h2>
+            <p id="modalConfirmMessage" style="color: var(--color-text-secondary); margin-bottom: 25px; font-size: 1rem;">
+            </p>
+            <div style="display: flex; justify-content: center; gap: 15px;">
+                <button id="modalConfirmCancel" class="btn btn-secondary">Cancel</button>
+                <button id="modalConfirmProceed" class="btn btn-danger">Proceed</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dummy Data (Same as before)
+        let allStudents = [
+            { id: "101", studentId: "2K24-CS-01", name: "Aariz Khan", department: "Computer Science", hasCard: true, cardNumber: "C30001", printCount: 1, 
+                photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", 
+                fname: "Imran Khan", dob: "2005-01-12", cnic: "45501-1111111-1", blood_group: "A+", 
+                nationality: "Pakistani", religion: "Islam", 
+                contact: "0300-1234567", guardian_contact: "0333-7654321", 
+                father_occupation: "Engineer", yearly_income: "1,200,000 PKR", 
+                district: "Karachi", province: "Sindh", 
+                mailing_address: "House 123, Street 4, DHA, Karachi", 
+                emergency_contact_person: "Ammi Jaan", emergency_contact_number: "0345-9876543",
+                ssc_roll: "12345", ssc_school: "ABC School", ssc_year: "2019", ssc_total: "1100", ssc_obtained: "950", ssc_grade: "A+",
+                hssc_roll: "67890", hssc_school: "XYZ College", hssc_year: "2021", hssc_total: "1100", hssc_obtained: "980", hssc_grade: "A+",
+                biometric_status: "enrolled", 
+                lastUpdated: "2023-10-26T10:00:00Z" 
+            },
+            { id: "102", studentId: "2K24-CS-02", name: "Zoya Ahmed", department: "Computer Science", hasCard: false, cardNumber: null, printCount: 0, photo: null, fname: "Ahmed Ali", dob: "2005-03-22", cnic: "45501-1111111-2", blood_group: "O+", lastUpdated: "2023-10-25T11:30:00Z" },
+            { id: "103", studentId: "2K24-EE-01", name: "Kamran Butt", department: "Electrical Engineering", hasCard: true, cardNumber: "C30002", printCount: 3, photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", fname: "Aslam Butt", dob: "2004-11-05", cnic: "45501-1111111-3", blood_group: "B+", lastUpdated: "2023-10-26T14:15:00Z" },
+            { id: "104", studentId: "2K24-BBA-03", name: "Sana Mir", department: "Business Administration", hasCard: true, cardNumber: "C30003", printCount: 0, photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", fname: "Mir Hussain", dob: "2005-02-18", cnic: "45501-1111111-4", blood_group: "AB-", lastUpdated: "2023-10-24T09:00:00Z" },
+            { id: "105", studentId: "2K24-CE-02", name: "Taha Siddiqui", department: "Civil Engineering", hasCard: false, cardNumber: null, printCount: 0, photo: null, fname: "Anwar Siddiqui", dob: "2004-08-30", cnic: "45501-1111111-5", blood_group: "A-", lastUpdated: "2023-10-23T16:45:00Z" },
+            { id: "106", studentId: "2K23-CS-25", name: "Laiba Raheel", department: "Computer Science", hasCard: true, cardNumber: "C30004", printCount: 2, photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", fname: "Raheel Ahmed", dob: "2003-07-14", cnic: "45501-2222222-1", blood_group: "O-", lastUpdated: "2023-10-26T11:00:00Z" },
+            { id: "107", studentId: "2K23-MS-05", name: "Farhan Saeed", department: "Marine Sciences", hasCard: true, cardNumber: "C30005", printCount: 1, photo: null, fname: "Saeed Anwar", dob: "2003-09-01", cnic: "45501-2222222-2", blood_group: "B-", lastUpdated: "2023-10-25T13:20:00Z" },
+            { id: "108", studentId: "2K23-GEO-08", name: "Wahab Riaz", department: "Geology", hasCard: false, cardNumber: null, printCount: 0, photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", fname: "Riaz Malik", dob: "2004-04-04", cnic: "45501-2222222-3", blood_group: "A+", lastUpdated: "2023-10-22T18:00:00Z" },
+            { id: "109", studentId: "2K24-CS-04", name: "Mishal Batool", department: "Computer Science", hasCard: true, cardNumber: "C30006", printCount: 0, photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", fname: "Syed Qamar", dob: "2005-06-10", cnic: "45501-2222222-4", blood_group: "O+", lastUpdated: "2023-10-26T09:30:00Z" },
+            { id: "110", studentId: "2K24-EE-05", name: "Junaid Akram", department: "Electrical Engineering", hasCard: false, cardNumber: null, printCount: 0, photo: null, fname: "M Akram", dob: "2004-12-25", cnic: "45501-2222222-5", blood_group: "B+", lastUpdated: "2023-10-24T15:00:00Z" },
+            { id: "111", studentId: "2K24-BBA-08", name: "Kinza Hashmi", department: "Business Administration", hasCard: true, cardNumber: "C30007", printCount: 1, photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", fname: "Tariq Hashmi", dob: "2005-01-20", cnic: "45501-3333333-1", blood_group: "AB+", lastUpdated: "2023-10-23T12:10:00Z" },
+            { id: "112", studentId: "2K23-CE-11", name: "Omair Rana", department: "Civil Engineering", hasCard: true, cardNumber: "C30008", printCount: 4, photo: null, fname: "Asif Rana", dob: "2003-05-15", cnic: "45501-3333333-2", blood_group: "A-", lastUpdated: "2023-10-26T16:00:00Z" },
+            { id: "113", studentId: "2K23-CS-33", name: "Zara Noor", department: "Computer Science", hasCard: false, cardNumber: null, printCount: 0, photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", fname: "Noor Abbas", dob: "2003-10-10", cnic: "45501-3333333-3", blood_group: "O-", lastUpdated: "2023-10-25T10:45:00Z" },
+            { id: "114", studentId: "2K24-MS-01", name: "Bilal Abbas", department: "Marine Sciences", hasCard: true, cardNumber: "C30009", printCount: 1, photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", fname: "Abbas Khan", dob: "2005-04-01", cnic: "45501-3333333-4", blood_group: "B-", lastUpdated: "2023-10-22T11:00:00Z" },
+            { id: "115", studentId: "2K24-GEO-02", name: "Hania Aamir", department: "Geology", hasCard: true, cardNumber: "C30010", printCount: 2, photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", fname: "Aamir Liaquat", dob: "2005-07-05", cnic: "45501-3333333-5", blood_group: "A+", lastUpdated: "2023-10-26T13:00:00Z" },
+            { id: "116", studentId: "2K22-CS-19", name: "Shehryar Munawar", department: "Computer Science", hasCard: false, cardNumber: null, printCount: 0, photo: null, fname: "Munawar Siddiqui", dob: "2002-08-09", cnic: "45501-4444444-1", blood_group: "O+", lastUpdated: "2023-10-24T17:30:00Z" },
+            { id: "117", studentId: "2K22-EE-12", name: "Maya Ali", department: "Electrical Engineering", hasCard: true, cardNumber: "C30011", printCount: 0, photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", fname: "Ali Zafar", dob: "2002-11-18", cnic: "45501-4444444-2", blood_group: "B+", lastUpdated: "2023-10-23T14:00:00Z" },
+            { id: "118", studentId: "2K22-BBA-21", name: "Osman Khalid", department: "Business Administration", hasCard: true, cardNumber: "C30012", printCount: 3, photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", fname: "Khalid Butt", dob: "2002-02-09", cnic: "45501-4444444-3", blood_group: "AB-", lastUpdated: "2023-10-26T15:25:00Z" },
+            { id: "119", studentId: "2K23-CS-45", name: "Yumna Zaidi", department: "Computer Science", hasCard: false, cardNumber: null, printCount: 0, photo: null, fname: "Zameer Zaidi", dob: "2003-07-30", cnic: "45501-4444444-4", blood_group: "A-", lastUpdated: "2023-10-25T16:10:00Z" },
+            { id: "120", studentId: "2K23-CE-20", name: "Feroze Khan", department: "Civil Engineering", hasCard: true, cardNumber: "C30013", printCount: 1, photo: "https://placehold.co/400x500/EFEFEF/AAAAAA&text=Photo", fname: "Sadiq Khan", dob: "2003-07-11", cnic: "45501-4444444-5", blood_group: "O-", lastUpdated: "2023-10-22T19:00:00Z" }
+        ];
+        
+        // --- Logging Utility ---
+        function logActivity(action, target, details) {
+            const logKey = 'adminHistoryLogs';
+            let logs = JSON.parse(localStorage.getItem(logKey)) || [];
+            const newLog = {
+                timestamp: new Date().toISOString(),
+                admin: 'admin.lua@email.com', // Hardcoded admin for this demo
+                action: action.toUpperCase(),
+                target: target,
+                details: details
+            };
+            logs.unshift(newLog); // Add new log to the beginning
+            localStorage.setItem(logKey, JSON.stringify(logs));
+        }
+
+
+        // --- New: Sorting State ---
+        let currentSort = {
+            column: 'lastUpdated', // Default sort column
+            direction: 'desc'      // Default sort direction
+        };
+
+        // 6.1 Update Metrics Function
+        function updateMetrics() {
+            const total = allStudents.length;
+            const issued = allStudents.filter(s => s.hasCard).length;
+            const pending = total - issued;
+
+            document.getElementById('totalStudentsCount').textContent = total;
+            document.getElementById('cardsIssuedCount').textContent = issued;
+            document.getElementById('cardsPendingCount').textContent = pending;
+        }
+
+        // 6.2 Table Rendering and Filtering Functions
+        const tableBody = document.getElementById('tableBody');
+        const searchInput = document.getElementById('searchInput');
+
+        function renderTable(students) {
+            tableBody.innerHTML = ''; 
+
+            if (students.length === 0) {
+                const noResultsRow = document.createElement('tr');
+                noResultsRow.innerHTML = `<td colspan="7" style="text-align: center; padding: 32px; color: #6b7280; font-style: italic;">No students found</td>`;
+                tableBody.appendChild(noResultsRow);
+                return; 
+            }
+
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                
+                const statusBadge = student.hasCard
+                    ? `<span class="badge badge-success">Has Card</span>`
+                    : `<span class="badge badge-secondary">No Card</span>`;
+                
+                const cardNumberCell = student.cardNumber 
+                    ? student.cardNumber 
+                    : `<span style="color: var(--color-text-secondary)">Not Assigned</span>`;
+                
+                const lastUpdatedCell = student.lastUpdated
+                    ? new Date(student.lastUpdated).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })
+                    : `<span style="color: var(--color-text-secondary)">N/A</span>`;
+
+                row.innerHTML = `
+                    
+                    <td>${student.studentId}</td>
+                    <td>${student.name}</td>
+                    <td>${student.department}</td>
+                    <td>${cardNumberCell}</td>
+                    <td>${statusBadge}</td>
+                    <td>${student.printCount || 0}</td>
+                    <td>${lastUpdatedCell}</td>
+                `;
+                // Add data attribute to the row for click handling
+                row.dataset.studentId = student.studentId;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        function filterStudents() {
+            const query = searchInput.value.toLowerCase();
+            let filtered = allStudents.filter(student => 
+                student.name.toLowerCase().includes(query) ||
+                student.studentId.toLowerCase().includes(query) ||
+                student.department.toLowerCase().includes(query) ||
+                (student.cardNumber && student.cardNumber.toLowerCase().includes(query))
+            );
+
+            // Sort the filtered results using the current sort settings
+            sortStudentArray(filtered, currentSort.column, currentSort.direction);
+            // Render the sorted and filtered results
+            renderTable(filtered);
+        }
+
+
+        // Helper function to sort an array of students
+        function sortStudentArray(students, column, direction) {
+            // This function now contains the full sorting logic and can be used by any part of the app
+            students.sort((a, b) => {
+                let valA = a[column];
+                let valB = b[column];
+
+                // Handle different data types
+                if (column === 'printCount') {
+                    valA = valA || 0;
+                    valB = valB || 0;
+                } else if (column === 'lastUpdated') {
+                    valA = new Date(valA || 0);
+                    valB = new Date(valB || 0);
+                } else if (typeof valA === 'string') {
+                    valA = (valA || '').toLowerCase();
+                    valB = (valB || '').toLowerCase();
+                } else if (valA === null || valA === undefined) {
+                    // Handle null/undefined values to sort them at the end
+                    return direction === 'asc' ? 1 : -1;
+                } else if (valB === null || valB === undefined) {
+                    return direction === 'asc' ? -1 : 1;
+                }
+
+                if (valA < valB) return direction === 'asc' ? -1 : 1;
+                if (valA > valB) return direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
+
+        // --- New: Sorting Logic ---
+
+        // Helper function to sort any array of students
+        function sortStudents() {
+            const { column, direction } = currentSort;
+            
+            updateSortIcons();
+
+            // If there's a search query, re-run the filter function which will handle sorting and rendering.
+            // Otherwise, sort the full list and render it.
+            if (searchInput.value) {
+                filterStudents();
+            } else {
+                sortStudentArray(allStudents, column, direction);
+                renderTable(allStudents);
+            }
+        }
+
+        function updateSortIcons() {
+            document.querySelectorAll('th[data-column]').forEach(th => {
+                th.classList.remove('sorted', 'asc', 'desc');
+                if (th.dataset.column === currentSort.column) {
+                    th.classList.add('sorted', currentSort.direction);
+                }
+            });
+        }
+
+        // Initialize Dashboard
+        window.onload = function() {
+            // --- Load Custom App Settings ---
+
+            // --- Dark Mode Initializer ---
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const body = document.body;
+
+            // --- UNIFIED CONFIRMATION MODAL LOGIC ---
+            const confirmModal = document.getElementById('customConfirmModal');
+            const modalIcon = document.getElementById('modalConfirmIcon');
+            const modalTitle = document.getElementById('modalConfirmTitle');
+            const modalMessage = document.getElementById('modalConfirmMessage');
+            const modalProceed = document.getElementById('modalConfirmProceed');
+            const modalCancel = document.getElementById('modalConfirmCancel');
+            let confirmAction = null;
+
+            function showConfirmModal(icon, title, message, onProceed) {
+                modalIcon.textContent = icon;
+                modalTitle.textContent = title;
+                modalMessage.textContent = message;
+                confirmAction = onProceed;
+                confirmModal.classList.add('show');
+            }
+
+            modalCancel.addEventListener('click', () => {
+                confirmModal.classList.remove('show');
+                confirmAction = null;
+            });
+
+            modalProceed.addEventListener('click', () => {
+                if (typeof confirmAction === 'function') {
+                    confirmAction();
+                }
+                confirmModal.classList.remove('show');
+            });
+
+            // Apply saved theme on load
+            if (localStorage.getItem('theme') === 'dark') {
+                body.classList.add('dark-mode');
+                darkModeToggle.checked = true;
+            }
+            darkModeToggle.addEventListener('change', () => {
+                body.classList.toggle('dark-mode');
+                localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+            });
+
+            // --- Check for a new student from the creation page ---
+            const newStudentData = localStorage.getItem('newStudent');
+            // Save the potentially updated allStudents array back to localStorage
+            localStorage.setItem('allStudents', JSON.stringify(allStudents));
+
+            // --- Metric Card Click Filters ---
+            const totalStudentsCard = document.getElementById('totalStudentsCard');
+            const issuedCardsCard = document.getElementById('issuedCardsCard');
+            const pendingCardsCard = document.getElementById('pendingCardsCard');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+            // When user starts searching, remove the active filter from metric cards
+            searchInput.addEventListener('input', function() {
+                // Show/hide clear button based on input
+                clearSearchBtn.style.display = this.value ? 'block' : 'none';
+
+                // This function will now handle both filtering the table and resetting the metric card styles in real-time.
+                if (typeof setActiveFilter === 'function') {
+                    setActiveFilter(null);
+                }
+                filterStudents();
+            });
+            
+            // Handle clear search button click
+            clearSearchBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                this.style.display = 'none';
+                filterStudents();
+            });
+
+            updateMetrics();
+            sortStudentArray(allStudents, currentSort.column, currentSort.direction); renderTable(allStudents); // Initial sort and render
+
+            // --- Modal Functionality for "Check Card Details" ---
+            const modal = document.getElementById('checkDetailsModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const checkDetailsForm = document.getElementById('checkDetailsForm');
+            const modalSearchInput = document.getElementById('modalSearchInput');
+            const modalResult = document.getElementById('modalResult');
+
+            // Hide the modal
+            function hideCheckDetailsModal() {
+                modal.classList.remove('show');
+
+                // Use a short delay to allow the closing animation to finish before resetting content
+                setTimeout(() => {
+                    // Reset form and result visibility
+                    modalResult.style.display = 'none';
+                    checkDetailsForm.style.display = 'block';
+                    checkDetailsForm.reset();
+
+                    // Reset title and subtitle
+                    const title = modal.querySelector('h2');
+                    const subtitle = modal.querySelector('p');
+                    title.textContent = 'Check Student Card Details';
+                    subtitle.style.display = 'block';
+                    subtitle.textContent = 'Enter the Student ID or Card Number to find their record.';
+                }, 300); // 300ms matches the modal transition time
+
+                // Also hide the details list when closing
+                const fullDetailsContainer = document.getElementById('fullDetailsContainer');
+                if (fullDetailsContainer) fullDetailsContainer.style.display = 'none';
+
+
+                // Also hide the mini card container when closing
+                const cardDisplayContainer = document.getElementById('cardDisplayContainer');
+                if (cardDisplayContainer) cardDisplayContainer.style.display = 'none'; // Hide the card container
+            }
+
+            closeModalBtn.addEventListener('click', hideCheckDetailsModal);
+
+            // --- NEW: Tab switching logic for details modal ---
+            const detailsTabsContainer = document.querySelector('.details-tabs');
+            if (detailsTabsContainer) {
+                detailsTabsContainer.addEventListener('click', (event) => {
+                    if (event.target.matches('.details-tab-button')) {
+                        const tabId = event.target.dataset.tab;
+                        
+                        // Update button states
+                        detailsTabsContainer.querySelectorAll('.details-tab-button').forEach(btn => btn.classList.remove('active'));
+                        event.target.classList.add('active');
+                        
+                        // Update content visibility
+                        document.querySelectorAll('.details-tab-content').forEach(content => content.classList.remove('active'));
+                        document.getElementById(`tab-${tabId}`).classList.add('active');
+                    }
+                });
+            }
+            // --- New Function to show student details in modal ---
+            function showStudentDetailsInModal(student) {
+                if (!student) return;
+
+                const modal = document.getElementById('checkDetailsModal');
+                const modalResult = document.getElementById('modalResult');
+
+                // Hide the search form and adjust title/subtitle
+                const form = modal.querySelector('#checkDetailsForm');
+                const title = modal.querySelector('h2');
+                const subtitle = modal.querySelector('p');
+                
+                form.style.display = 'none';
+                title.textContent = 'Student Card Details';
+                subtitle.style.display = 'none';
+                modalResult.style.display = 'block';
+
+                // --- Populate and Show Static ID Cards ---
+                const cardDisplayContainer = document.getElementById('cardDisplayContainer');
+
+                // --- Populate Front of the Card ---
+                document.getElementById('modal-front-name').textContent = student.name.toUpperCase();
+                document.getElementById('modal-front-reg-no').textContent = student.studentId;
+                document.getElementById('modal-front-program').textContent = student.department.toUpperCase();
+                document.getElementById('modal-front-cardNumber').textContent = student.cardNumber || 'N/A';
+
+                // --- Populate Back of the Card ---
+                document.getElementById('modal-back-father-name').textContent = student.fname || 'N/A';
+                document.getElementById('modal-back-reg-no').textContent = student.studentId;
+                document.getElementById('modal-back-faculty').textContent = "Engineering Sciences & Technology"; // Default value
+                document.getElementById('modal-back-session').textContent = "2021-2025"; // Default value
+                document.getElementById('modal-back-program').textContent = student.department;
+                document.getElementById('modal-back-valid-upto').innerHTML = `Valid Upto: <strong>12/27</strong>`; // Default value
+                document.getElementById('modal-back-cardNumber').textContent = student.cardNumber || 'N/A';
+
+                // Handle the photo on the back
+                const photoEl = document.getElementById('modal-back-photo');
+                if (student.photo) {
+                    photoEl.style.backgroundImage = `url('${student.photo}')`;
+                } else {
+                    // Use a placeholder if no photo is available
+                    photoEl.style.backgroundImage = `url('data:image/svg+xml;utf8,&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%234b0082"&gt;&lt;path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/&gt;&lt;/svg&gt;')`;
+                    photoEl.style.backgroundColor = '#e0e0e0';
+                    photoEl.style.backgroundSize = '80% 80%';
+                    photoEl.style.backgroundRepeat = 'no-repeat';
+                    photoEl.style.backgroundPosition = 'center bottom';
+                }
+                
+                cardDisplayContainer.style.display = 'flex'; // Show the card container
+
+                // --- NEW: Populate and show the full details list ---
+                const personalList = document.querySelector('#tab-personal ul');
+                const academicList = document.querySelector('#tab-academic ul');
+                const contactList = document.querySelector('#tab-contact ul');
+                personalList.innerHTML = academicList.innerHTML = contactList.innerHTML = ''; // Clear all lists
+
+                // Helper to add a detail item to a list
+                const addDetail = (list, label, value) => {
+                    if (value) {
+                        const li = document.createElement('li');
+                        li.innerHTML = `<strong>${label}:</strong> <span>${value}</span>`;
+                        list.appendChild(li);
+                    }
+                };
+
+                // Populate Personal Tab
+                addDetail(personalList, 'Name', student.name);
+                addDetail(personalList, 'Father\'s Name', student.fname);
+                addDetail(personalList, 'Date of Birth', student.dob);
+                addDetail(personalList, 'CNIC', student.cnic);
+                addDetail(personalList, 'Blood Group', student.blood_group);
+                addDetail(personalList, 'Nationality', student.nationality);
+
+                // Populate Academic & Card Tab
+                addDetail(academicList, 'Student ID', student.studentId);
+                addDetail(academicList, 'Department', student.department);
+                addDetail(academicList, 'Card Number', student.cardNumber);
+                addDetail(academicList, 'Card Status', student.hasCard ? 'Issued' : 'Not Issued');
+                addDetail(academicList, 'Biometric Status', student.biometric_status);
+                addDetail(academicList, 'Print Count', student.printCount || 0);
+                addDetail(academicList, 'Last Updated', student.lastUpdated ? new Date(student.lastUpdated).toLocaleString() : 'N/A');
+
+                // Populate Contact Tab
+                addDetail(contactList, 'Personal Contact', student.contact);
+                addDetail(contactList, 'Guardian Contact', student.guardian_contact);
+                addDetail(contactList, 'Mailing Address', student.mailing_address);
+                addDetail(contactList, 'Emergency Contact', `${student.emergency_contact_person || ''} (${student.emergency_contact_number || ''})`);
+
+                fullDetailsContainer.style.display = 'block'; // Show the list
+
+
+                // Hide search elements and show result
+                form.style.display = 'none';
+                title.textContent = 'Student Card Details';
+                subtitle.style.display = 'none';
+                modalResult.style.display = 'block';
+
+                modal.classList.add('show');
+            }
+
+            // Handle form submission inside the modal
+            checkDetailsForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const query = modalSearchInput.value.trim().toLowerCase();
+                if (!query) return;
+
+                const student = allStudents.find(s => 
+                    s.studentId.toLowerCase() === query || 
+                    (s.cardNumber && s.cardNumber.toLowerCase() === query)
+                );
+
+                if (student) {
+                    // If a student is found, hide the form and show their details
+                    logActivity('CHECK', 'Student', `Viewed details for '${student.name}' (${student.studentId})`);
+                    showStudentDetailsInModal(student);
+                } else {
+                    // If no student is found, show an error message within the modal
+                    const subtitle = modal.querySelector('p');
+                    subtitle.textContent = '⚠️ No student found with that ID or Card Number. Please try again.';
+                    subtitle.style.color = 'var(--color-red-danger)'; // Make the error stand out
+                }
+            });
+
+            // --- Handle Table Row Click ---
+            tableBody.addEventListener('click', function(event) {
+                const row = event.target.closest('tr');
+                if (!row || !row.dataset.studentId) return;
+
+                const studentId = row.dataset.studentId;
+                const student = allStudents.find(s => s.studentId === studentId);
+                if (student) {
+                    // Instead of opening a new page, show the details in the modal
+                    const studentId = row.dataset.studentId;
+                    const student = allStudents.find(s => s.studentId === studentId);
+                    showStudentDetailsInModal(student);
+                }
+            });
+
+            // --- Modal Functionality for "Remove Student/Card" ---
+            const removeStudentBtn = document.getElementById('removeStudentBtn');
+            const removeModal = document.getElementById('removeStudentModal');
+            const closeRemoveModalBtn = document.getElementById('closeRemoveModalBtn');
+            const removeStudentForm = document.getElementById('removeStudentForm');
+            const removeModalSearchInput = document.getElementById('removeModalSearchInput');
+            const removeModalResult = document.getElementById('removeModalResult');
+            const confirmRemoveBtn = document.getElementById('confirmRemoveBtn');
+
+            // --- Undo Functionality Variables ---
+            let lastRemovedStudent = null;
+            let undoTimer = null;
+            const undoToast = document.getElementById('undoToast');
+
+            // Hide the remove modal
+            function hideRemoveModal() {
+                removeModal.classList.remove('show');
+                removeModalResult.style.display = 'none';
+                removeStudentForm.reset();
+            }
+            closeRemoveModalBtn.addEventListener('click', hideRemoveModal);
+
+            // Show the remove modal
+            removeStudentBtn.addEventListener('click', function(event) {
+                event.preventDefault();
+                removeModal.classList.add('show');
+                removeModalSearchInput.focus();
+            });
+
+            // Handle finding a student to remove
+            let studentToRemove = null;
+            removeStudentForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const query = removeModalSearchInput.value.trim().toLowerCase();
+                const studentInfoDiv = removeModalResult.querySelector('.student-info');
+
+                studentToRemove = allStudents.find(s => 
+                    s.studentId.toLowerCase() === query || 
+                    (s.cardNumber && s.cardNumber.toLowerCase() === query)
+                );
+
+                removeModalResult.style.display = 'block';
+                if (studentToRemove) {
+                    studentInfoDiv.innerHTML = `
+                        <p>Are you sure you want to remove this student?</p>
+                        <strong>Name:</strong> ${studentToRemove.name}<br>
+                        <strong>ID:</strong> ${studentToRemove.studentId}
+                    `;
+                    confirmRemoveBtn.style.display = 'block';
+                } else {
+                    studentInfoDiv.innerHTML = '⚠️ No student found with that ID or Card Number.';
+                    confirmRemoveBtn.style.display = 'none';
+                }
+            });
+
+            // Handle the final confirmation click
+            confirmRemoveBtn.addEventListener('click', function() {
+                if (studentToRemove) {
+                    removeStudent(studentToRemove.id);
+                    hideRemoveModal();
+                }
+            });
+
+
+            // Handle Undo Button Click
+            document.getElementById('undoBtn').addEventListener('click', function() {
+                if (lastRemovedStudent) {
+                    allStudents.splice(lastRemovedStudent.index, 0, lastRemovedStudent.student);
+                    updateMetrics();
+                    renderTable(allStudents);
+                    lastRemovedStudent = null;
+                    clearTimeout(undoTimer);
+                    undoToast.classList.remove('show');
+                }
+            });
+
+            // --- Main Student Removal Logic ---
+            function removeStudent(studentId) {
+                const index = allStudents.findIndex(s => s.id === studentId);
+                if (index > -1) {
+                    const student = allStudents[index];
+                    lastRemovedStudent = { student: student, index: index };
+                    allStudents.splice(index, 1);
+
+                    logActivity('DELETE', 'Student', `Removed student '${student.name}' (${student.studentId})`);
+                    updateMetrics();
+                    filterStudents(); // Re-render table
+
+                    // Show undo toast
+                    undoToast.classList.add('show');
+                    clearTimeout(undoTimer);
+                    undoTimer = setTimeout(() => {
+                        undoToast.classList.remove('show');
+                        lastRemovedStudent = null; // Clear after timeout
+                    }, 5000); // 5 seconds to undo
+                }
+            }
+
+
+            // --- Modal Functionality for "Update Student" ---
+            const updateStudentBtn = document.getElementById('updateStudentBtn');
+            const updateModal = document.getElementById('updateStudentModal');
+            const closeUpdateModalBtn = document.getElementById('closeUpdateModalBtn');
+            const updateStudentSearchForm = document.getElementById('updateStudentSearchForm');
+            const updateModalSearchInput = document.getElementById('updateModalSearchInput');
+            const updateSearchStep = document.getElementById('updateSearchStep');
+            const updateEditStep = document.getElementById('updateEditStep');
+            const updatePreviewStep = document.getElementById('updatePreviewStep'); // New preview step
+            const updateModalResult = document.getElementById('updateModalResult');
+            const updateStudentEditForm = document.getElementById('updateStudentEditForm');
+            const updatePhotoPreview = document.getElementById('updatePhotoPreview');
+            const updatePhotoUpload = document.getElementById('updatePhotoUpload');
+            let studentToUpdate = null;
+
+            let updatedPhotoBase64 = null;
+
+            // Show the update modal
+            updateStudentBtn.addEventListener('click', function(event) {
+                event.preventDefault();
+                updateModal.classList.add('show');
+                updateModalSearchInput.focus();
+            });
+
+            // Hide the update modal
+            function hideUpdateModal() {
+                updateModal.classList.remove('show');
+                // Reset to the initial search step
+                updateSearchStep.style.display = 'block'; // Show search
+                updatePreviewStep.style.display = 'none'; // Hide preview
+                updateEditStep.style.display = 'none'; // Hide edit form
+                updateModalResult.style.display = 'none';
+                updateStudentSearchForm.reset();
+                updateStudentEditForm.reset();
+                studentToUpdate = null;
+                updatedPhotoBase64 = null;
+                // Reset wizard
+                currentWizardStep = 1;
+                showWizardStep(currentWizardStep);
+            }
+            closeUpdateModalBtn.addEventListener('click', hideUpdateModal);
+
+            // Handle search within the update modal
+            updateStudentSearchForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const query = updateModalSearchInput.value.trim().toLowerCase();
+                studentToUpdate = allStudents.find(s => 
+                    s.studentId.toLowerCase() === query || 
+                    (s.cardNumber && s.cardNumber.toLowerCase() === query)
+                );
+
+                if (studentToUpdate) {
+                    // --- NEW: Populate and show the preview step ---
+                    document.getElementById('updateCardName').textContent = studentToUpdate.name;
+                    document.getElementById('updateCardStudentId').textContent = studentToUpdate.studentId;
+                    document.getElementById('updateCardDepartment').textContent = studentToUpdate.department;
+                    document.getElementById('updateCardCardNumber').textContent = studentToUpdate.cardNumber || 'N/A';
+
+                    const photoEl = document.getElementById('updateCardPhoto');
+                    const placeholderEl = photoEl.nextElementSibling;
+                    if (studentToUpdate.photo) {
+                        photoEl.src = studentToUpdate.photo;
+                        photoEl.style.display = 'block';
+                        placeholderEl.style.display = 'none';
+                    } else {
+                        photoEl.style.display = 'none';
+                        placeholderEl.style.display = 'block';
+                    }
+                    
+                    // Switch from search step to preview step
+                    updateSearchStep.style.display = 'none';
+                    updatePreviewStep.style.display = 'block';
+                    updateModalResult.style.display = 'none';
+
+                } else {
+                    updateModalResult.textContent = '⚠️ No student found with that ID or Card Number.';
+                    updateModalResult.style.display = 'block';
+                }
+            });
+
+            // --- NEW: Handle "Proceed to Update" button click ---
+            document.getElementById('proceedToUpdateBtn').addEventListener('click', function() {
+                if (!studentToUpdate) return;
+
+                // Populate the edit form with the student's data
+                document.getElementById('updateNameInput').value = studentToUpdate.name || '';
+                document.getElementById('updateFnameInput').value = studentToUpdate.fname || '';
+                document.getElementById('updateDobInput').value = studentToUpdate.dob || '';
+                document.getElementById('updateCnicInput').value = studentToUpdate.cnic || '';
+                document.getElementById('updateStudentIdInput').value = studentToUpdate.studentId || '';
+                document.getElementById('updateDepartmentInput').value = studentToUpdate.department || '';
+                document.getElementById('updateBloodGroupInput').value = studentToUpdate.blood_group || '';
+                document.getElementById('updateContactInput').value = studentToUpdate.contact || '';
+                document.getElementById('updateGuardianContactInput').value = studentToUpdate.guardian_contact || '';
+                document.getElementById('updateCardNumberInput').value = studentToUpdate.cardNumber || '';
+                document.getElementById('updateCardStatusSelect').value = studentToUpdate.hasCard.toString();
+                
+                updatedPhotoBase64 = studentToUpdate.photo; // Keep original photo by default
+                updatePhotoPreview.style.backgroundImage = studentToUpdate.photo ? `url('${studentToUpdate.photo}')` : 'none';
+                updatePhotoPreview.querySelector('span').style.display = studentToUpdate.photo ? 'none' : 'block';
+
+                // Switch from preview step to the edit wizard
+                updatePreviewStep.style.display = 'none';
+                updateEditStep.style.display = 'block';
+            });
+
+            // Handle photo change in update form
+            updatePhotoPreview.addEventListener('click', () => updatePhotoUpload.click());
+            updatePhotoUpload.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        updatePhotoPreview.style.backgroundImage = `url('${e.target.result}')`;
+                        updatePhotoPreview.querySelector('span').style.display = 'none';
+                        updatedPhotoBase64 = e.target.result; // Store new photo
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Handle saving the updated form
+            updateStudentEditForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                if (!studentToUpdate) return;
+
+                // Find the student in the main array and update their details
+                const studentIndex = allStudents.findIndex(s => s.id === studentToUpdate.id);
+                if (studentIndex > -1) {
+                    allStudents[studentIndex].name = document.getElementById('updateNameInput').value;
+                    allStudents[studentIndex].fname = document.getElementById('updateFnameInput').value;
+                    allStudents[studentIndex].dob = document.getElementById('updateDobInput').value;
+                    allStudents[studentIndex].cnic = document.getElementById('updateCnicInput').value;
+                    allStudents[studentIndex].studentId = document.getElementById('updateStudentIdInput').value;
+                    allStudents[studentIndex].department = document.getElementById('updateDepartmentInput').value;
+                    allStudents[studentIndex].blood_group = document.getElementById('updateBloodGroupInput').value;
+                    allStudents[studentIndex].contact = document.getElementById('updateContactInput').value;
+                    allStudents[studentIndex].guardian_contact = document.getElementById('updateGuardianContactInput').value;
+                    allStudents[studentIndex].cardNumber = document.getElementById('updateCardNumberInput').value;
+                    allStudents[studentIndex].hasCard = document.getElementById('updateCardStatusSelect').value === 'true';
+                    allStudents[studentIndex].photo = updatedPhotoBase64;
+                    allStudents[studentIndex].lastUpdated = new Date().toISOString();
+
+                    logActivity('UPDATE', 'Student', `Updated details for '${allStudents[studentIndex].name}'`);
+                    updateMetrics();
+                    filterStudents();
+                    hideUpdateModal();
+                }
+            });
+
+            // --- Modal Functionality for "Print ID Card" ---
+            const printCardBtn = document.getElementById('printCardBtn');
+            const printModal = document.getElementById('printCardModal');
+            const closePrintModalBtn = document.getElementById('closePrintModalBtn');
+            const printCardForm = document.getElementById('printCardForm');
+
+            // Show the print modal
+            printCardBtn.addEventListener('click', function(event) {
+                event.preventDefault();
+                printModal.classList.add('show');
+                printModalSearchInput.focus();
+            });
+
+            // Hide the print modal
+            function hidePrintModal() {
+                printModal.classList.remove('show');
+                printModalResult.style.display = 'none';
+                printCardForm.reset();
+            }
+            closePrintModalBtn.addEventListener('click', hidePrintModal);
+
+            // --- Logout Confirmation ---
+            const logoutLink = document.getElementById('logoutLink');
+            if (logoutLink) {
+                logoutLink.addEventListener('click', function(event) {
+                    event.preventDefault(); // Prevent the link from navigating immediately
+                    showConfirmModal('➡️', 'Confirm Logout', 'Are you sure you want to log out?', () => {
+                        logActivity('LOGOUT', 'System', 'Admin logged out.');
+                        window.location.href = this.href;
+                    });
+                });
+            }
+
+            // --- Home Button Confirmation ---
+            const homeLinks = document.querySelectorAll('.confirm-navigation');
+            homeLinks.forEach(link => {
+                link.addEventListener('click', function(event) { // This event listener is for the home links
+                    event.preventDefault(); // Prevent immediate navigation
+                    showConfirmModal('🏠', 'Leave Page?', 'Are you sure you want to leave the dashboard and return to the landing page?', () => {
+                        window.location.href = this.href;
+                    });
+                });
+            });
+
+            // --- Wizard Logic for Update Form ---
+            let currentWizardStep = 1;
+            const wizardSteps = document.querySelectorAll('#updateEditStep .wizard-step');
+            const wizardProgressSteps = document.querySelectorAll('#updateWizardProgress .wizard-progress-step');
+            const prevBtn = document.getElementById('updatePrevBtn');
+            const nextBtn = document.getElementById('updateNextBtn');
+            const saveBtn = document.getElementById('saveUpdateBtn');
+
+            // This function handles the visibility of steps and navigation buttons
+            function showWizardStep(stepNumber) {
+                wizardSteps.forEach(step => step.classList.remove('active'));
+                document.querySelector(`#updateEditStep .wizard-step[data-step="${stepNumber}"]`).classList.add('active');
+
+                // Update the progress bar at the top
+                wizardProgressSteps.forEach(step => step.classList.remove('active'));
+                document.querySelector(`#updateWizardProgress .wizard-progress-step[data-step="${stepNumber}"]`).classList.add('active');
+
+                // Show/hide navigation buttons based on the current step
+                prevBtn.style.display = stepNumber > 1 ? 'inline-block' : 'none'; // Hide "Previous" on step 1
+                nextBtn.style.display = stepNumber < wizardSteps.length ? 'inline-block' : 'none';
+                saveBtn.style.display = stepNumber === wizardSteps.length ? 'inline-block' : 'none';
+            }
+
+            nextBtn.addEventListener('click', () => {
+                if (currentWizardStep < wizardSteps.length) {
+                    currentWizardStep++;
+                    showWizardStep(currentWizardStep);
+                }
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentWizardStep > 1) {
+                    currentWizardStep--;
+                    showWizardStep(currentWizardStep);
+                }
+            });
+
+            // --- Print Card Form Logic ---
+            printCardForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const query = document.getElementById('printModalSearchInput').value.trim().toLowerCase();
+                const printResult = document.getElementById('printModalResult');
+                
+                const student = allStudents.find(s => 
+                    s.studentId.toLowerCase() === query || 
+                    (s.cardNumber && s.cardNumber.toLowerCase() === query)
+                );
+
+                printResult.style.display = 'block';
+                if (student) {
+                    localStorage.setItem('studentToPrint', JSON.stringify(student));
+                    logActivity('PRINT', 'Card', `Generated printable card for '${student.name}' (${student.studentId})`);
+                    window.open('Printable ID Card.html', '_blank');
+                    hidePrintModal();
+                } else {
+                    printResult.textContent = '⚠️ No student found with that ID or Card Number.';
+                }
+            });
+
+        };
+    </script>
+
+</body>
+</html>
